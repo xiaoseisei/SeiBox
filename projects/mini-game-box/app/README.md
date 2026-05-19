@@ -25,3 +25,4 @@
 - Flutter Web 现在可直接启动 Mini Game Box，网页端采用 iframe 承载 H5 游戏。
 - 如果你要在浏览器里验证启动链路，优先执行 `flutter run -d chrome`。
 - 当前 H5 页面依旧沿用 `GameBoxBridgeAPI`，浏览器环境下会自动降级为 mock bridge，保存、分享、背包和支付流程都能继续跑通。
+- 网页模式默认把资源地址指向 `http://127.0.0.1:8080`，并默认使用 demo 数据，避免浏览器环境直接命中 Android 模拟器地址或远程 API 跨域问题。

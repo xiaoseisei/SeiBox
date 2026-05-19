@@ -674,3 +674,9 @@ Mini Game Box 的正确起点不是一上来做复杂平台，而是先做一个
 ---
 
 *编写时间：2026-05-17*
+
+## 壳页改造补充（2026-05-19）
+- 启动链路已从“直达完整 H5 页”切换为“先壳页、再 manifest、再玩法”。
+- `POST /api/launcher/prepare` 已新增 `shellUrl`、`manifestUrl`、`entryMode`、`cachePolicy`、`mainPackageVersion`、`mainPackageHash` 和 `preloadAssets`。
+- `GET /api/files/games/{gameId}/manifest` 作为资源清单入口，供壳页先行加载。
+- Flutter 启动页与 H5 示例页已按壳页先行方式对齐。

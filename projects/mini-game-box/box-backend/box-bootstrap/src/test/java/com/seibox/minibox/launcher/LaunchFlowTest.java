@@ -53,7 +53,10 @@ class LaunchFlowTest {
                         """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.launchUrl", containsString("/h5/shop-game/index.html")))
-            .andExpect(jsonPath("$.data.version").value("star-1.0.0"));
+            .andExpect(jsonPath("$.data.shellUrl", containsString("/h5/shop-game/index.html")))
+            .andExpect(jsonPath("$.data.manifestUrl", containsString("/api/files/games/2/manifest")))
+            .andExpect(jsonPath("$.data.entryMode").value("instant"))
+            .andExpect(jsonPath("$.data.version").value("star-shell-1.0.0"));
     }
 
     @Test

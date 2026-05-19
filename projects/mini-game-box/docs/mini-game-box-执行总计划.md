@@ -1,5 +1,12 @@
 # Mini Game Box 执行总计划
 
+## 近期补充
+
+- 启动器改造已切到 shell-first：`POST /api/launcher/prepare` 返回 `shellUrl`、`manifestUrl`、`entryMode`、`cachePolicy` 和主包信息
+- Flutter 启动页已改为先展示壳页会话，再进入 WebView
+- H5 示例页已改为先拉 manifest，再开放玩法交互
+- `box-file` 已接入 manifest、版本和资源出口，后续缓存策略会围绕这个模块继续展开
+
 > 这份文件是项目当前的执行中枢，不是简介页。
 > - `README.md` 负责讲清楚项目是什么、现在大概到哪了。
 > - 本文件负责讲清楚下一步做什么、为什么先做它、做到什么程度算完成。
@@ -173,3 +180,5 @@
 - 2026-05-19：`flutter analyze` 通过。
 - 2026-05-19：`flutter test` 通过。
 - 2026-05-19：`flutter build web --debug` 通过。
+
+- 2026-05-19：已新增 [微信小游戏式即开即玩启动器改造清单.md](./微信小游戏式即开即玩启动器改造清单.md)，汇总了后端、Flutter、H5、资源与缓存的完整改造清单。

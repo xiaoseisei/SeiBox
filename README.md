@@ -1,5 +1,13 @@
 # SeiBox / Mini Game Box
 
+## 当前启动链路
+
+- 用户从首页或详情页进入游戏后，先请求 `POST /api/launcher/prepare`
+- 后端返回 `shellUrl`、`manifestUrl`、`entryMode`、`cachePolicy`、`mainPackageVersion` 和 `preloadAssets`
+- Flutter 启动页先展示壳页会话和资源清单，再打开 WebView
+- H5 壳页先拉 manifest，再决定后续资源和玩法加载
+- `box-file` 负责 manifest、版本和静态资源的统一出口
+
 Mini Game Box 是一个单机优先的游戏盒子演示项目，当前主线是：
 
 - Spring Boot Maven 多模块后端
@@ -125,3 +133,4 @@ mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl b
 - Web 端不再依赖原生 WebView，而是通过 `iframe` 直接承载 H5 页面，避免 `webview_flutter` 在浏览器平台缺少原生实现的问题。
 - 启动命令建议使用 `flutter run -d chrome`；如果只是验证构建链路，也可以使用 `flutter build web --debug`。
 - 已验证命令：`flutter analyze`、`flutter test`、`flutter build web --debug`。
+- Web 默认把启动地址指向 `http://127.0.0.1:8080`，并默认走 demo 数据，浏览器里就能直接跑通“点启动 -> 进入游戏”的链路。

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -7,39 +7,38 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg1: #0b132b;
-    --bg2: #1c2541;
-    --bg3: #3a506b;
-    --accent: #f6bd60;
+    --bg-0: #09111f;
+    --bg-1: #14213d;
+    --bg-2: #1d3557;
+    --accent: #fca311;
     --accent-2: #ff6b6b;
     --text-soft: rgba(255, 255, 255, 0.74);
+    --card: rgba(255, 255, 255, 0.08);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
     min-height: 100vh;
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     color: #fff;
     background:
-      radial-gradient(circle at top, rgba(246, 189, 96, 0.16), transparent 38%),
-      linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
+      radial-gradient(circle at top, rgba(252, 163, 17, 0.16), transparent 40%),
+      linear-gradient(160deg, var(--bg-0), var(--bg-1) 55%, var(--bg-2));
   }
   .shell {
-    width: min(720px, 100%);
+    width: min(760px, 100%);
     min-height: 100vh;
     margin: 0 auto;
     padding: 18px;
     display: grid;
     gap: 16px;
   }
-  .hero, .panel, .actions {
+  .card {
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--card);
     backdrop-filter: blur(16px);
     border-radius: 20px;
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.24);
   }
   .hero {
     padding: 18px;
@@ -67,12 +66,57 @@
   }
   .hero-stat .label { color: var(--text-soft); font-size: 12px; }
   .hero-stat .value { font-size: 34px; font-weight: 800; margin-top: 6px; }
+  .shell-panel, .panel {
+    padding: 16px 18px;
+  }
+  .panel h2, .shell-panel h2 { margin: 0 0 10px; font-size: 18px; }
+  .status-grid {
+    display: grid;
+    gap: 8px;
+  }
+  .status-row, .bridge-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+  .status-error {
+    color: #ffb4b4;
+    min-height: 20px;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .btn {
+    border: none;
+    border-radius: 16px;
+    padding: 15px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-save { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .btn-share { background: linear-gradient(135deg, var(--accent-2), #ff4d6d); color: #fff; }
+  .btn-primary { background: linear-gradient(135deg, #3a86ff, #00c2ff); color: #fff; }
   .game-stage {
     position: relative;
     display: grid;
     gap: 16px;
     justify-items: center;
     padding: 18px;
+  }
+  .game-stage.is-locked {
+    opacity: 0.52;
+    filter: grayscale(0.12);
   }
   .coin {
     width: 210px;
@@ -97,9 +141,18 @@
       0 18px 60px rgba(245, 126, 0, 0.28);
   }
   .coin-sub { color: var(--text-soft); font-size: 14px; text-align: center; }
-  .panel { padding: 16px 18px; }
-  .panel h2 { margin: 0 0 10px; font-size: 18px; }
-  .progress-row, .bridge-row {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
@@ -121,33 +174,6 @@
     border-radius: inherit;
     background: linear-gradient(90deg, var(--accent), #ff7b7b);
     transition: width 0.25s ease;
-  }
-  .actions {
-    padding: 12px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .btn {
-    border: none;
-    border-radius: 16px;
-    padding: 15px 14px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .btn-save { background: rgba(255, 255, 255, 0.1); color: #fff; }
-  .btn-share { background: linear-gradient(135deg, var(--accent-2), #ff4d6d); color: #fff; }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
   }
   .float-text {
     position: fixed;
@@ -189,11 +215,11 @@
 </head>
 <body>
 <div class="shell">
-  <section class="hero">
+  <section class="card hero">
     <div>
-      <p class="eyebrow">H5 桥接测试</p>
+      <p class="eyebrow">H5 壳页先行</p>
       <h1 class="title">像素冒险</h1>
-      <p class="subtitle">点击收集金币、升级关卡、保存进度并分享战绩。这个页面覆盖 getToken、loadProgress、saveProgress 和 shareToCommunity。</p>
+      <p class="subtitle">先看壳页，再按 manifest 决定后续加载。这个 demo 会先显示资源状态，确认就绪后再开放玩法。</p>
     </div>
     <div class="hero-stat">
       <div class="label">金币</div>
@@ -201,13 +227,44 @@
     </div>
   </section>
 
-  <section class="game-stage panel">
-    <button class="coin" id="clickTarget" aria-label="Click to collect gold">*</button>
+  <section class="card shell-panel">
+    <h2>壳页状态</h2>
+    <div class="status-grid">
+      <div class="status-row">
+        <span>manifest</span>
+        <span id="manifestStatusDisplay">正在加载…</span>
+      </div>
+      <div class="status-row">
+        <span>manifest 版本</span>
+        <span id="manifestVersionDisplay">-</span>
+      </div>
+      <div class="status-row">
+        <span>壳页文件</span>
+        <span id="manifestShellDisplay">-</span>
+      </div>
+      <div class="status-row">
+        <span>预加载</span>
+        <span id="manifestPreloadDisplay">-</span>
+      </div>
+      <div class="status-row">
+        <span>状态</span>
+        <span id="shellReadyDisplay">等待 manifest</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-save" id="btnRetryManifest" type="button">重试 manifest</button>
+      <button class="btn btn-primary" id="btnOpenGame" type="button">进入玩法</button>
+    </div>
+    <div class="status-error" id="manifestErrorDisplay"></div>
+  </section>
+
+  <section class="card panel game-stage is-locked" id="gameStage">
+    <button class="coin" id="clickTarget" aria-label="点击收集金币">*</button>
     <div class="coin-sub">每次点击 +<span id="clickPowerDisplay">1</span> 金币，达到目标后自动升级。</div>
     <div class="badge">Lv <span id="levelDisplay">1</span> · 目标 <span id="targetDisplay">100</span></div>
   </section>
 
-  <section class="panel">
+  <section class="card panel">
     <h2>进度</h2>
     <div class="progress-row">
       <span>当前关卡进度</span>
@@ -216,21 +273,25 @@
     <div class="bar"><div id="progressFill"></div></div>
   </section>
 
-  <section class="panel">
+  <section class="card panel">
     <h2>桥接状态</h2>
     <div class="bridge-row">
       <span>登录凭证</span>
-      <span id="tokenDisplay">加载中...</span>
+      <span id="tokenDisplay">加载中…</span>
     </div>
     <div class="bridge-row">
       <span>存档状态</span>
       <span id="saveStateDisplay">等待加载</span>
     </div>
+    <div class="bridge-row">
+      <span>manifest 版本</span>
+      <span id="bridgeManifestVersionDisplay">-</span>
+    </div>
   </section>
 
-  <section class="panel">
+  <section class="card panel">
     <h2>验证范围</h2>
-    <div class="subtitle" style="margin-top: 0;">这个小游戏专门覆盖 token 获取、存档读取、自动保存和社区分享。</div>
+    <p class="subtitle" style="margin-top: 0;">这个小游戏专门覆盖 token 获取、存档读取、自动保存和社区分享。壳页只负责先把资源态讲清楚。</p>
   </section>
 
   <div class="actions">
@@ -244,7 +305,10 @@
 (function () {
   'use strict';
 
-  var GAME_ID = 'pixel_adventure';
+  var search = new URL(window.location.href).searchParams;
+  var gameId = search.get('gameId') || '1';
+  var manifestUrl = search.get('manifestUrl') || ('/api/files/games/' + gameId + '/manifest');
+
   var state = {
     gold: 0,
     level: 1,
@@ -253,6 +317,12 @@
     totalClicks: 0,
     token: '',
     saveState: '等待加载',
+    shellReady: false,
+    manifestStatus: '正在加载…',
+    manifestVersion: '',
+    manifestShell: '',
+    manifestPreload: [],
+    manifestError: '',
   };
 
   var elGold = document.getElementById('goldDisplay');
@@ -263,9 +333,26 @@
   var elClickPower = document.getElementById('clickPowerDisplay');
   var elToken = document.getElementById('tokenDisplay');
   var elSaveState = document.getElementById('saveStateDisplay');
+  var elManifestStatus = document.getElementById('manifestStatusDisplay');
+  var elManifestVersion = document.getElementById('manifestVersionDisplay');
+  var elManifestShell = document.getElementById('manifestShellDisplay');
+  var elManifestPreload = document.getElementById('manifestPreloadDisplay');
+  var elShellReady = document.getElementById('shellReadyDisplay');
+  var elManifestError = document.getElementById('manifestErrorDisplay');
+  var elBridgeManifestVersion = document.getElementById('bridgeManifestVersionDisplay');
   var clickTarget = document.getElementById('clickTarget');
   var btnSave = document.getElementById('btnSave');
   var btnShare = document.getElementById('btnShare');
+  var btnRetryManifest = document.getElementById('btnRetryManifest');
+  var btnOpenGame = document.getElementById('btnOpenGame');
+  var gameStage = document.getElementById('gameStage');
+
+  function unwrapEnvelope(payload) {
+    if (payload && typeof payload === 'object' && payload.data) {
+      return payload.data;
+    }
+    return payload;
+  }
 
   function levelTarget(level) {
     return level * 100;
@@ -291,12 +378,56 @@
     elClickPower.textContent = state.clickPower;
     elLevelProgressText.textContent = progress;
     elProgress.style.width = progress + '%';
-    elToken.textContent = state.token || '加载中...';
+    elToken.textContent = state.token || '加载中…';
     elSaveState.textContent = state.saveState;
+    elManifestStatus.textContent = state.manifestStatus;
+    elManifestVersion.textContent = state.manifestVersion || '-';
+    elManifestShell.textContent = state.manifestShell || '-';
+    elManifestPreload.textContent = state.manifestPreload.length ? state.manifestPreload.join('、') : '-';
+    elShellReady.textContent = state.shellReady ? '壳页已就绪' : '等待 manifest';
+    elManifestError.textContent = state.manifestError;
+    elBridgeManifestVersion.textContent = state.manifestVersion || '-';
+    clickTarget.disabled = !state.shellReady;
+    btnSave.disabled = !state.shellReady;
+    btnShare.disabled = !state.shellReady;
+    btnOpenGame.disabled = !state.shellReady;
+    gameStage.classList.toggle('is-locked', !state.shellReady);
+  }
+
+  function loadManifest() {
+    state.shellReady = false;
+    state.manifestStatus = '正在加载 manifest…';
+    state.manifestError = '';
+    refreshUI();
+
+    return fetch(manifestUrl, { credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      })
+      .then(function (payload) {
+        var manifest = unwrapEnvelope(payload) || {};
+        state.shellReady = true;
+        state.manifestStatus = 'manifest 已就绪';
+        state.manifestVersion = manifest.version || '';
+        state.manifestShell = manifest.shell || '';
+        state.manifestPreload = manifest.preload || [];
+        state.manifestError = '';
+        refreshUI();
+        showToast('壳页资源已准备好');
+      })
+      .catch(function (error) {
+        state.shellReady = false;
+        state.manifestStatus = 'manifest 加载失败';
+        state.manifestError = 'manifest 加载失败：' + (error && error.message ? error.message : '未知错误');
+        refreshUI();
+      });
   }
 
   function persistProgress() {
-    return window.GameBoxBridgeAPI.saveProgress(GAME_ID, {
+    return window.GameBoxBridgeAPI.saveProgress('pixel_adventure', {
       gold: state.gold,
       level: state.level,
       levelGold: state.levelGold,
@@ -333,7 +464,7 @@
   }
 
   function loadProgress() {
-    return window.GameBoxBridgeAPI.loadProgress(GAME_ID).then(function (data) {
+    return window.GameBoxBridgeAPI.loadProgress('pixel_adventure').then(function (data) {
       if (data) {
         state.gold = data.gold || 0;
         state.level = data.level || 1;
@@ -341,10 +472,8 @@
         state.clickPower = data.clickPower || 1;
         state.totalClicks = data.totalClicks || 0;
         state.saveState = '已读取存档';
-        showToast('存档已加载');
       } else {
         state.saveState = '暂无存档';
-        showToast('新的冒险开始了');
       }
       refreshUI();
     }).catch(function (error) {
@@ -369,7 +498,24 @@
     window.GameBoxBridgeAPI.shareToCommunity('像素冒险战绩', message, null);
   }
 
+  btnRetryManifest.addEventListener('click', function () {
+    loadManifest();
+  });
+
+  btnOpenGame.addEventListener('click', function () {
+    if (!state.shellReady) {
+      showToast('请先等待 manifest 加载完成');
+      return;
+    }
+    clickTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   clickTarget.addEventListener('click', function (event) {
+    if (!state.shellReady) {
+      showToast('壳页还在准备资源，请稍后再试');
+      return;
+    }
+
     state.gold += state.clickPower;
     state.levelGold += state.clickPower;
     state.totalClicks += 1;
@@ -389,21 +535,30 @@
   });
 
   btnSave.addEventListener('click', function () {
+    if (!state.shellReady) {
+      showToast('壳页还没准备好，先等等');
+      return;
+    }
     persistProgress();
     showToast('已手动保存');
   });
 
   btnShare.addEventListener('click', function () {
+    if (!state.shellReady) {
+      showToast('壳页还没准备好，先等等');
+      return;
+    }
     shareToCommunity();
     showToast('已发起分享');
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
+    if (document.hidden && state.shellReady) {
       persistProgress();
     }
   });
 
+  loadManifest();
   loadToken();
   loadProgress();
   refreshUI();

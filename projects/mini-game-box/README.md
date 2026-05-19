@@ -1,5 +1,12 @@
 # Mini Game Box 项目说明
 
+## 最近更新
+
+- 启动器已经切到“壳页先行”模式，`/api/launcher/prepare` 现在返回 `shellUrl` 和 `manifestUrl`
+- Flutter 启动页会先展示壳页会话、主包版本和预热资源，再进入 WebView
+- H5 示例页会先拉 manifest，再开放点击、支付和背包闭环
+- `box-file` 新增了 manifest、版本和资源出口，后续本地缓存可直接挂在这个模块上
+
 Mini Game Box 是一个以 `Flutter + Spring Boot` 为核心的单机优先游戏盒子项目。当前目标不是先做大而全的平台，而是先把「看见游戏 - 进入详情 - 准备启动 - 打开 H5 - 继续存档/内购」这条链路跑顺，再逐步补齐账号、云存档、支付和社区闭环。
 
 ## 当前状态
@@ -170,3 +177,4 @@ Content-Type: application/json
 - 游戏启动页在 Web 端会自动切换为 iframe 承载模式，H5 页面继续沿用 mock bridge，不需要原生 WebView。
 - Web 调试建议使用 `flutter run -d chrome`，移动端继续使用 `flutter run -d android`。
 - 已验证：`flutter analyze`、`flutter test`、`flutter build web --debug`。
+- Web 模式默认资源基址是 `http://127.0.0.1:8080`，这样启动会话拿到的 `launchUrl` 能直接指向本地后端的 H5 页面。

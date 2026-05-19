@@ -18,13 +18,19 @@ public class GameService {
 
     public GameDetail getDetail(Long gameId, String baseUrl) {
         GameDefinition game = resolveGame(gameId);
+        String shellUrl = buildShellUrl(baseUrl, game.launchPath(), game.id());
+        String manifestUrl = buildManifestUrl(baseUrl, game.id());
         return new GameDetail(
             game.id(),
             game.name(),
             game.description(),
             game.screenshots(),
             game.tags(),
-            buildLaunchUrl(baseUrl, game.launchPath())
+            "instant",
+            shellUrl,
+            manifestUrl,
+            true,
+            shellUrl
         );
     }
 
@@ -83,9 +89,21 @@ public class GameService {
         );
     }
 
-    private String buildLaunchUrl(String baseUrl, String launchPath) {
+    private String buildShellUrl(String baseUrl, String launchPath, Long gameId) {
         return UriComponentsBuilder.fromUriString(baseUrl)
             .path(launchPath)
+            .queryParam("gameId", gameId)
+            .queryParam("entryMode", "instant")
+            .queryParam("cachePolicy", "warm")
+            .queryParam("manifestUrl", buildManifestUrl(baseUrl, gameId))
+            .build()
+            .toUriString();
+    }
+
+    private String buildManifestUrl(String baseUrl, Long gameId) {
+        return UriComponentsBuilder.fromUriString(baseUrl)
+            .path("/api/files/games/")
+            .pathSegment(String.valueOf(gameId), "manifest")
             .build()
             .toUriString();
     }

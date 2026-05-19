@@ -21,6 +21,7 @@ class _GameWebViewScreenState extends ConsumerState<GameWebViewScreen> {
   late final WebViewController _controller;
   late final GameBridgeController _bridgeController;
   var _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -44,24 +45,42 @@ class _GameWebViewScreenState extends ConsumerState<GameWebViewScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (url) {
-            if (mounted) {
-              setState(() => _isLoading = true);
+            if (!mounted) {
+              return;
             }
+            setState(() {
+              _isLoading = true;
+              _errorMessage = null;
+            });
           },
           onPageFinished: (url) {
-            if (mounted) {
-              setState(() => _isLoading = false);
+            if (!mounted) {
+              return;
             }
+            setState(() {
+              _isLoading = false;
+            });
           },
           onWebResourceError: (error) {
-            if (mounted) {
-              setState(() => _isLoading = false);
+            if (!mounted) {
+              return;
             }
-            _showStatus('游戏页面加载失败：${error.description}');
+            setState(() {
+              _isLoading = false;
+              _errorMessage = '壳页加载失败：${error.description}';
+            });
           },
         ),
       )
-      ..loadRequest(Uri.parse(widget.session.launchUrl));
+      ..loadRequest(Uri.parse(widget.session.shellUrl));
+  }
+
+  void _reloadShell() {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    _controller.loadRequest(Uri.parse(widget.session.shellUrl));
   }
 
   void _showStatus(String message) {
@@ -89,7 +108,7 @@ class _GameWebViewScreenState extends ConsumerState<GameWebViewScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('服务器上已有更高版本的存档，版本 ${latest.saveVersion}。'),
+                  Text('服务端已有更新版本的存档，版本 ${latest.saveVersion}。'),
                   const SizedBox(height: 8),
                   Text(
                     '如果继续保存，当前进度会覆盖云端最新版本。',
@@ -150,11 +169,11 @@ class _GameWebViewScreenState extends ConsumerState<GameWebViewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('游戏运行中 ${widget.session.gameId}'),
+        title: Text('壳页运行 ${widget.session.gameId}'),
         actions: [
           IconButton(
-            tooltip: '刷新',
-            onPressed: () => _controller.reload(),
+            tooltip: '重载壳页',
+            onPressed: _reloadShell,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -166,6 +185,39 @@ class _GameWebViewScreenState extends ConsumerState<GameWebViewScreen> {
             const Align(
               alignment: Alignment.topCenter,
               child: LinearProgressIndicator(),
+            ),
+          if (_errorMessage != null)
+            Positioned.fill(
+              child: Container(
+                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.broken_image_outlined, size: 44),
+                      const SizedBox(height: 12),
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '可以先重试一次，或者换到浏览器里直接看壳页。',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: _reloadShell,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('重试加载'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
         ],
       ),

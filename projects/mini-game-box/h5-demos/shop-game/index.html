@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -7,39 +7,38 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg1: #111827;
-    --bg2: #1f2937;
-    --bg3: #3b0764;
-    --accent: #f6d365;
-    --accent-2: #e11d48;
-    --text-soft: rgba(255, 255, 255, 0.72);
+    --bg-0: #081120;
+    --bg-1: #14213d;
+    --bg-2: #3a506b;
+    --accent: #4cc9f0;
+    --accent-2: #f72585;
+    --text-soft: rgba(255, 255, 255, 0.74);
+    --card: rgba(255, 255, 255, 0.08);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
     min-height: 100vh;
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     color: #fff;
     background:
-      radial-gradient(circle at top, rgba(225, 29, 72, 0.14), transparent 36%),
-      linear-gradient(180deg, var(--bg1), var(--bg2) 60%, var(--bg3));
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
+      radial-gradient(circle at top, rgba(76, 201, 240, 0.14), transparent 42%),
+      linear-gradient(160deg, var(--bg-0), var(--bg-1) 50%, var(--bg-2));
   }
   .shell {
-    width: min(920px, 100%);
+    width: min(860px, 100%);
     min-height: 100vh;
     margin: 0 auto;
     padding: 18px;
     display: grid;
     gap: 16px;
   }
-  .hero, .panel, .tabs, .inventory-bar {
+  .card {
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--card);
     backdrop-filter: blur(16px);
     border-radius: 20px;
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.24);
   }
   .hero {
     padding: 18px;
@@ -59,91 +58,21 @@
   .title { margin: 0; font-size: 30px; line-height: 1.1; }
   .subtitle { margin: 10px 0 0; color: var(--text-soft); line-height: 1.6; }
   .hero-stat {
-    min-width: 150px;
+    min-width: 140px;
     padding: 14px 16px;
     border-radius: 16px;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.18);
     text-align: center;
   }
   .hero-stat .label { color: var(--text-soft); font-size: 12px; }
-  .hero-stat .value { font-size: 30px; font-weight: 800; margin-top: 6px; }
-  .panel { padding: 16px 18px; }
-  .panel h2 { margin: 0 0 10px; font-size: 18px; }
-  .preview {
+  .hero-stat .value { font-size: 34px; font-weight: 800; margin-top: 6px; }
+  .shell-panel, .panel { padding: 16px 18px; }
+  .panel h2, .shell-panel h2 { margin: 0 0 10px; font-size: 18px; }
+  .status-grid, .bridge-grid {
     display: grid;
-    justify-items: center;
     gap: 8px;
-    padding: 14px 12px;
   }
-  .avatar {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-size: 72px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
-  }
-  .skin-default { background: linear-gradient(135deg, #64748b, #94a3b8); }
-  .skin-fire { background: linear-gradient(135deg, #ef4444, #fb7185); }
-  .skin-ice { background: linear-gradient(135deg, #38bdf8, #2563eb); }
-  .skin-shadow { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
-  .skin-golden { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
-  .skin-forest { background: linear-gradient(135deg, #10b981, #22c55e); }
-  .skin-name { font-size: 18px; font-weight: 800; }
-  .skin-badge { color: var(--text-soft); font-size: 13px; }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    padding: 6px;
-    gap: 6px;
-  }
-  .tab {
-    border: none;
-    border-radius: 14px;
-    background: transparent;
-    color: var(--text-soft);
-    padding: 12px 14px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .tab.active { background: rgba(255, 255, 255, 0.12); color: #fff; }
-  .skin-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-  }
-  .skin-card {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    padding: 14px;
-    cursor: pointer;
-    display: grid;
-    gap: 10px;
-    min-height: 220px;
-  }
-  .skin-card.owned { border-color: rgba(34, 197, 94, 0.4); }
-  .skin-card.equipped { border-color: rgba(225, 29, 72, 0.8); box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.4); }
-  .skin-preview {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-size: 30px;
-  }
-  .skin-label { font-weight: 800; font-size: 16px; }
-  .skin-desc { color: var(--text-soft); font-size: 13px; line-height: 1.5; min-height: 38px; }
-  .skin-price { color: var(--accent); font-weight: 800; }
-  .skin-owned { color: #4ade80; font-weight: 800; }
-  .inventory-bar {
-    padding: 14px 18px;
-    display: grid;
-    gap: 10px;
-  }
-  .meta-row {
+  .status-row, .bridge-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
@@ -151,23 +80,15 @@
     color: var(--text-soft);
     font-size: 13px;
   }
-  .meta-row strong { color: #fff; }
-  .inventory-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .inventory-pill {
-    padding: 8px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    font-size: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  .status-error {
+    color: #ffb4b4;
+    min-height: 20px;
   }
   .actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+    margin-top: 12px;
   }
   .btn {
     border: none;
@@ -177,12 +98,83 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .btn-share { background: linear-gradient(135deg, var(--accent-2), #fb7185); color: #fff; }
-  .btn-refresh { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-save { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .btn-share { background: linear-gradient(135deg, var(--accent-2), #ff4d6d); color: #fff; }
+  .btn-primary { background: linear-gradient(135deg, #3a86ff, #00c2ff); color: #fff; }
+  .game-stage {
+    position: relative;
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+  }
+  .game-stage.is-locked {
+    opacity: 0.52;
+    filter: grayscale(0.12);
+  }
+  .wallet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat-box {
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .stat-box .label { color: var(--text-soft); font-size: 12px; }
+  .stat-box .value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .product {
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    gap: 10px;
+  }
+  .product .price {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .product .meta {
+    color: var(--text-soft);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .product button {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), #4895ef);
+    cursor: pointer;
+  }
+  .inventory-list {
+    display: grid;
+    gap: 8px;
+  }
+  .inventory-item {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-soft);
+  }
   .toast {
     position: fixed;
     left: 50%;
-    top: 72px;
+    top: 78px;
     transform: translateX(-50%);
     background: rgba(0, 0, 0, 0.88);
     color: #fff;
@@ -197,70 +189,119 @@
     75% { opacity: 1; }
     100% { opacity: 0; }
   }
-  @media (max-width: 680px) {
+  @media (max-width: 720px) {
     .hero { flex-direction: column; align-items: stretch; }
     .hero-stat { min-width: 0; }
-    .actions { grid-template-columns: 1fr; }
+    .wallet, .shop-grid, .actions { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="shell">
-  <section class="hero">
+  <section class="card hero">
     <div>
-      <p class="eyebrow">内购 / 背包测试</p>
+      <p class="eyebrow">H5 壳页先行</p>
       <h1 class="title">星际守望</h1>
-      <p class="subtitle">这个页面验证支付、发货、背包、存档和 token 注入是否能在同一条链路里跑完。</p>
+      <p class="subtitle">壳页先展示 manifest 和资源状态，再进入支付、背包和发货闭环。这个 demo 用来验证内购链路。</p>
     </div>
     <div class="hero-stat">
-      <div class="label">星币</div>
-      <div class="value">$<span id="coinDisplay">0</span></div>
+      <div class="label">信用点</div>
+      <div class="value"><span id="walletDisplay">0</span></div>
     </div>
   </section>
 
-  <section class="panel preview">
-    <div class="avatar skin-default" id="characterPreview">#</div>
-    <div class="skin-name" id="skinNameDisplay">默认外观</div>
-    <div class="skin-badge" id="skinBadge">已拥有 1 / 6</div>
+  <section class="card shell-panel">
+    <h2>壳页状态</h2>
+    <div class="status-grid">
+      <div class="status-row">
+        <span>manifest</span>
+        <span id="manifestStatusDisplay">正在加载…</span>
+      </div>
+      <div class="status-row">
+        <span>manifest 版本</span>
+        <span id="manifestVersionDisplay">-</span>
+      </div>
+      <div class="status-row">
+        <span>壳页文件</span>
+        <span id="manifestShellDisplay">-</span>
+      </div>
+      <div class="status-row">
+        <span>预加载</span>
+        <span id="manifestPreloadDisplay">-</span>
+      </div>
+      <div class="status-row">
+        <span>状态</span>
+        <span id="shellReadyDisplay">等待 manifest</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-save" id="btnRetryManifest" type="button">重试 manifest</button>
+      <button class="btn btn-primary" id="btnOpenGame" type="button">进入商店</button>
+    </div>
+    <div class="status-error" id="manifestErrorDisplay"></div>
   </section>
 
-  <section class="panel">
-    <h2>桥接状态</h2>
-    <div class="meta-row">
-      <span>登录凭证</span>
-      <strong id="tokenDisplay">加载中...</strong>
+  <section class="card panel game-stage is-locked" id="gameStage">
+    <div class="wallet">
+      <div class="stat-box">
+        <div class="label">背包数量</div>
+        <div class="value"><span id="inventoryCountDisplay">0</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">支付状态</div>
+        <div class="value" style="font-size: 18px; margin-top: 14px;" id="paymentStateDisplay">等待加载</div>
+      </div>
     </div>
-    <div class="meta-row">
-      <span>背包数量</span>
-      <strong id="inventoryCountDisplay">0</strong>
+
+    <div class="shop-grid">
+      <div class="product">
+        <strong>护盾包</strong>
+        <div class="price">60 信用点</div>
+        <div class="meta">提升一次防御能力，适合演示支付和发货链路。</div>
+        <button type="button" data-sku="shield_pack" data-title="护盾包" data-price="60">购买护盾包</button>
+      </div>
+      <div class="product">
+        <strong>燃料包</strong>
+        <div class="price">30 信用点</div>
+        <div class="meta">补充推进器燃料，购买后会进入背包。</div>
+        <button type="button" data-sku="fuel_pack" data-title="燃料包" data-price="30">购买燃料包</button>
+      </div>
     </div>
-    <div class="meta-row">
-      <span>存档状态</span>
-      <strong id="saveStateDisplay">等待加载</strong>
-    </div>
+
+    <div class="badge" style="justify-self: center;">当前订单 <span id="orderNoDisplay">无</span></div>
   </section>
 
-  <section class="tabs" id="tabBar">
-    <button class="tab active" data-tab="shop">商店</button>
-    <button class="tab" data-tab="owned">已拥有</button>
-  </section>
-
-  <section class="inventory-bar">
-    <div class="meta-row">
-      <span>背包预览</span>
-      <strong>验证 getInventory / addToInventory</strong>
-    </div>
+  <section class="card panel">
+    <h2>背包</h2>
     <div class="inventory-list" id="inventoryList"></div>
   </section>
 
-  <section class="panel">
-    <h2>装备列表</h2>
-    <div class="skin-grid" id="skinGrid"></div>
+  <section class="card panel">
+    <h2>桥接状态</h2>
+    <div class="bridge-grid">
+      <div class="bridge-row">
+        <span>登录凭证</span>
+        <span id="tokenDisplay">加载中…</span>
+      </div>
+      <div class="bridge-row">
+        <span>存档状态</span>
+        <span id="saveStateDisplay">等待加载</span>
+      </div>
+      <div class="bridge-row">
+        <span>manifest 版本</span>
+        <span id="bridgeManifestVersionDisplay">-</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <h2>验证范围</h2>
+    <p class="subtitle" style="margin-top: 0;">这个小游戏专门覆盖支付、发货、背包写入和桥接回调。壳页先行后，玩法再决定真正要加载的资源。</p>
   </section>
 
   <div class="actions">
-    <button class="btn btn-refresh" id="btnRefresh">刷新背包</button>
-    <button class="btn btn-share" id="btnShare">分享购买结果</button>
+    <button class="btn btn-save" id="btnSave">保存进度</button>
+    <button class="btn btn-share" id="btnShare">分享战绩</button>
   </div>
 </div>
 
@@ -269,37 +310,52 @@
 (function () {
   'use strict';
 
-  var GAME_ID = 'star_watch';
-  var SKINS = [
-    { id: 'default', name: '默认外观', icon: '#', cssClass: 'skin-default', price: 0, description: '基础外观，任何时候都可以装备。' },
-    { id: 'fire', name: '烈焰护卫', icon: '*', cssClass: 'skin-fire', price: 100, description: '购买后应完成下单、支付和发货。' },
-    { id: 'ice', name: '冰霜舰长', icon: '~', cssClass: 'skin-ice', price: 150, description: '用于验证另一条 SKU 的完整流程。' },
-    { id: 'shadow', name: '暗影游骑', icon: '^', cssClass: 'skin-shadow', price: 200, description: '确认发货后能够正确装备。' },
-    { id: 'golden', name: '黄金守望', icon: '@', cssClass: 'skin-golden', price: 300, description: '高价物品用来测试余额不足场景。' },
-    { id: 'forest', name: '森林信标', icon: '&', cssClass: 'skin-forest', price: 250, description: '购买后应刷新背包列表。' },
-  ];
+  var search = new URL(window.location.href).searchParams;
+  var gameId = search.get('gameId') || '2';
+  var manifestUrl = search.get('manifestUrl') || ('/api/files/games/' + gameId + '/manifest');
 
   var state = {
-    coins: 500,
-    ownedSkins: ['default'],
-    equippedSkin: 'default',
-    token: '',
+    walletBalance: 0,
     inventory: [],
-    saveState: 'Waiting',
+    token: '',
+    saveState: '等待加载',
+    shellReady: false,
+    manifestStatus: '正在加载…',
+    manifestVersion: '',
+    manifestShell: '',
+    manifestPreload: [],
+    manifestError: '',
+    lastOrderNo: '无',
+    paymentState: '等待加载',
   };
-  var currentTab = 'shop';
 
-  var elCoin = document.getElementById('coinDisplay');
-  var elChar = document.getElementById('characterPreview');
-  var elSkinName = document.getElementById('skinNameDisplay');
-  var elSkinBadge = document.getElementById('skinBadge');
-  var elSkinGrid = document.getElementById('skinGrid');
-  var elToken = document.getElementById('tokenDisplay');
+  var elWallet = document.getElementById('walletDisplay');
   var elInventoryCount = document.getElementById('inventoryCountDisplay');
+  var elPaymentState = document.getElementById('paymentStateDisplay');
+  var elOrderNo = document.getElementById('orderNoDisplay');
   var elInventoryList = document.getElementById('inventoryList');
+  var elToken = document.getElementById('tokenDisplay');
   var elSaveState = document.getElementById('saveStateDisplay');
-  var btnRefresh = document.getElementById('btnRefresh');
+  var elManifestStatus = document.getElementById('manifestStatusDisplay');
+  var elManifestVersion = document.getElementById('manifestVersionDisplay');
+  var elManifestShell = document.getElementById('manifestShellDisplay');
+  var elManifestPreload = document.getElementById('manifestPreloadDisplay');
+  var elShellReady = document.getElementById('shellReadyDisplay');
+  var elManifestError = document.getElementById('manifestErrorDisplay');
+  var elBridgeManifestVersion = document.getElementById('bridgeManifestVersionDisplay');
+  var btnSave = document.getElementById('btnSave');
   var btnShare = document.getElementById('btnShare');
+  var btnRetryManifest = document.getElementById('btnRetryManifest');
+  var btnOpenGame = document.getElementById('btnOpenGame');
+  var gameStage = document.getElementById('gameStage');
+  var productButtons = Array.prototype.slice.call(document.querySelectorAll('[data-sku]'));
+
+  function unwrapEnvelope(payload) {
+    if (payload && typeof payload === 'object' && payload.data) {
+      return payload.data;
+    }
+    return payload;
+  }
 
   function showToast(message) {
     var el = document.createElement('div');
@@ -311,77 +367,71 @@
     }, 2000);
   }
 
-  function getSkin(id) {
-    for (var i = 0; i < SKINS.length; i += 1) {
-      if (SKINS[i].id === id) {
-        return SKINS[i];
-      }
-    }
-    return SKINS[0];
+  function refreshUI() {
+    elWallet.textContent = state.walletBalance;
+    elInventoryCount.textContent = state.inventory.length;
+    elPaymentState.textContent = state.paymentState;
+    elOrderNo.textContent = state.lastOrderNo;
+    elToken.textContent = state.token || '加载中…';
+    elSaveState.textContent = state.saveState;
+    elManifestStatus.textContent = state.manifestStatus;
+    elManifestVersion.textContent = state.manifestVersion || '-';
+    elManifestShell.textContent = state.manifestShell || '-';
+    elManifestPreload.textContent = state.manifestPreload.length ? state.manifestPreload.join('、') : '-';
+    elShellReady.textContent = state.shellReady ? '壳页已就绪' : '等待 manifest';
+    elManifestError.textContent = state.manifestError;
+    elBridgeManifestVersion.textContent = state.manifestVersion || '-';
+    btnSave.disabled = !state.shellReady;
+    btnShare.disabled = !state.shellReady;
+    btnOpenGame.disabled = !state.shellReady;
+    productButtons.forEach(function (button) {
+      button.disabled = !state.shellReady;
+    });
+    gameStage.classList.toggle('is-locked', !state.shellReady);
+    renderInventory();
   }
 
   function renderInventory() {
-    elInventoryCount.textContent = state.inventory.length;
-    elInventoryList.innerHTML = state.inventory.length
-      ? state.inventory.map(function (item) {
-          return '<span class="inventory-pill">' + (item.name || item.skinId || item.type || 'Unknown Item') + '</span>';
-        }).join('')
-      : '<span class="inventory-pill">No inventory yet</span>';
-  }
+    if (!state.inventory.length) {
+      elInventoryList.innerHTML = '<div class="inventory-item"><span>背包暂时是空的</span><span>等待购买</span></div>';
+      return;
+    }
 
-  function refreshSkinGrid() {
-    var items = currentTab === 'owned'
-      ? SKINS.filter(function (skin) { return state.ownedSkins.indexOf(skin.id) !== -1; })
-      : SKINS;
-
-    elSkinGrid.innerHTML = items.map(function (skin) {
-      var owned = state.ownedSkins.indexOf(skin.id) !== -1;
-      var equipped = state.equippedSkin === skin.id;
-      return [
-        '<div class="skin-card' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '') + '" data-skin="' + skin.id + '">',
-          '<div class="skin-preview ' + skin.cssClass + '">' + skin.icon + '</div>',
-          '<div class="skin-label">' + skin.name + '</div>',
-          '<div class="skin-desc">' + skin.description + '</div>',
-          owned
-            ? '<div class="skin-owned">' + (equipped ? 'Equipped' : 'Owned') + '</div>'
-            : '<div class="skin-price">$ ' + skin.price + '</div>',
-        '</div>'
-      ].join('');
+    elInventoryList.innerHTML = state.inventory.map(function (item, index) {
+      return '<div class="inventory-item"><span>' + (index + 1) + '. ' + item.name + '</span><span>' + (item.obtainedAt || '已拥有') + '</span></div>';
     }).join('');
+  }
 
-    Array.prototype.forEach.call(elSkinGrid.querySelectorAll('.skin-card'), function (card) {
-      card.addEventListener('click', function () {
-        handleSkinClick(card.getAttribute('data-skin'));
+  function loadManifest() {
+    state.shellReady = false;
+    state.manifestStatus = '正在加载 manifest…';
+    state.manifestError = '';
+    refreshUI();
+
+    return fetch(manifestUrl, { credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      })
+      .then(function (payload) {
+        var manifest = unwrapEnvelope(payload) || {};
+        state.shellReady = true;
+        state.manifestStatus = 'manifest 已就绪';
+        state.manifestVersion = manifest.version || '';
+        state.manifestShell = manifest.shell || '';
+        state.manifestPreload = manifest.preload || [];
+        state.manifestError = '';
+        refreshUI();
+        showToast('壳页资源已准备好');
+      })
+      .catch(function (error) {
+        state.shellReady = false;
+        state.manifestStatus = 'manifest 加载失败';
+        state.manifestError = 'manifest 加载失败：' + (error && error.message ? error.message : '未知错误');
+        refreshUI();
       });
-    });
-  }
-
-  function refreshUI() {
-    var skin = getSkin(state.equippedSkin);
-    elCoin.textContent = state.coins;
-    elChar.className = 'avatar ' + skin.cssClass;
-    elChar.textContent = skin.icon;
-    elSkinName.textContent = skin.name;
-    elSkinBadge.textContent = 'Owned ' + state.ownedSkins.length + ' / ' + SKINS.length;
-    elToken.textContent = state.token || 'Loading...';
-    elSaveState.textContent = state.saveState;
-    renderInventory();
-    refreshSkinGrid();
-  }
-
-  function persistProgress() {
-    return window.GameBoxBridgeAPI.saveProgress(GAME_ID, {
-      coins: state.coins,
-      ownedSkins: state.ownedSkins,
-      equippedSkin: state.equippedSkin,
-    }).then(function () {
-      state.saveState = '已保存';
-      refreshUI();
-    }).catch(function (error) {
-      state.saveState = '保存失败';
-      refreshUI();
-      showToast('保存失败：' + (error && error.message ? error.message : '未知错误'));
-    });
   }
 
   function loadToken() {
@@ -395,130 +445,142 @@
   }
 
   function loadProgress() {
-    return window.GameBoxBridgeAPI.loadProgress(GAME_ID).then(function (data) {
+    return window.GameBoxBridgeAPI.loadProgress('star_watch').then(function (data) {
       if (data) {
-        state.coins = data.coins || 500;
-        state.ownedSkins = data.ownedSkins || ['default'];
-        state.equippedSkin = data.equippedSkin || 'default';
-        state.saveState = '已读取存档';
-        showToast('存档已加载');
+        state.walletBalance = data.walletBalance || 0;
+        state.paymentState = data.paymentState || '已读取存档';
+        state.lastOrderNo = data.lastOrderNo || '无';
       } else {
-        state.saveState = '暂无存档';
-        showToast('首次进入星际守望');
+        state.walletBalance = 0;
+        state.paymentState = '暂无存档';
       }
       refreshUI();
     }).catch(function (error) {
-      state.saveState = '读取失败';
+      state.paymentState = '读取失败';
       refreshUI();
       showToast('读取存档失败：' + (error && error.message ? error.message : '未知错误'));
     });
   }
 
-  function syncInventory() {
-    return window.GameBoxBridgeAPI.getInventory(GAME_ID).then(function (items) {
-      state.inventory = Array.isArray(items) ? items : [];
+  function saveProgress() {
+    return window.GameBoxBridgeAPI.saveProgress('star_watch', {
+      walletBalance: state.walletBalance,
+      inventory: state.inventory,
+      lastOrderNo: state.lastOrderNo,
+      paymentState: state.paymentState,
+    }).then(function () {
+      state.saveState = '已保存';
       refreshUI();
-    }).catch(function () {
-      state.inventory = [];
-      refreshUI();
-    });
-  }
-
-  function equipSkin(skinId) {
-    state.equippedSkin = skinId;
-      showToast('已装备 ' + getSkin(skinId).name);
-    persistProgress();
-  }
-
-  function purchaseSkin(skinId) {
-    var skin = getSkin(skinId);
-
-    if (state.coins < skin.price) {
-      showToast('星币不足，还差 ' + (skin.price - state.coins) + ' 枚。');
-      return;
-    }
-
-    showToast('正在创建订单');
-    window.GameBoxBridgeAPI.createPurchaseOrder(GAME_ID, skinId).then(function (orderNo) {
-      return window.GameBoxBridgeAPI.pay(orderNo).then(function (success) {
-        if (!success) {
-          throw new Error('支付失败');
-        }
-        return window.GameBoxBridgeAPI.deliver(orderNo).then(function () {
-          return window.GameBoxBridgeAPI.addToInventory(GAME_ID, {
-            type: 'skin',
-            skinId: skinId,
-            name: skin.name,
-            orderNo: orderNo,
-          });
-        }).then(function (items) {
-          state.coins -= skin.price;
-          if (state.ownedSkins.indexOf(skinId) === -1) {
-            state.ownedSkins.push(skinId);
-          }
-          state.equippedSkin = skinId;
-          state.inventory = Array.isArray(items) ? items : state.inventory;
-          showToast('购买成功：' + skin.name);
-          persistProgress();
-          syncInventory();
-          refreshUI();
-        });
-      });
     }).catch(function (error) {
-      showToast((error && error.message) ? error.message : '购买流程失败');
-      syncInventory();
+      state.saveState = '保存失败';
+      refreshUI();
+      showToast('保存失败：' + (error && error.message ? error.message : '未知错误'));
     });
   }
 
-  function handleSkinClick(skinId) {
-    if (state.equippedSkin === skinId) {
-      showToast('当前已经装备该外观');
-      return;
-    }
-    if (state.ownedSkins.indexOf(skinId) !== -1) {
-      equipSkin(skinId);
-      return;
-    }
-    purchaseSkin(skinId);
+  function shareToCommunity() {
+    var message = '我在星际守望里已经完成了支付和背包闭环，当前信用点 ' + state.walletBalance + '。';
+    window.GameBoxBridgeAPI.shareToCommunity('星际守望战绩', message, null);
   }
 
-  function sharePurchaseResult() {
-    var equipped = getSkin(state.equippedSkin);
-    var message = '我在星际守望里已经拥有 ' + state.ownedSkins.length + ' 个外观，当前装备的是 ' + equipped.name + '。';
-    window.GameBoxBridgeAPI.shareToCommunity('星际守望结果', message, null);
-    showToast('已发起分享');
-  }
-
-  document.getElementById('tabBar').addEventListener('click', function (event) {
-    var tab = event.target.closest('.tab');
-    if (!tab) {
-      return;
-    }
-    currentTab = tab.getAttribute('data-tab');
-    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (item) {
-      item.classList.toggle('active', item === tab);
+  function appendInventory(item) {
+    state.inventory = state.inventory.slice();
+    state.inventory.push({
+      name: item.name,
+      skuId: item.skuId,
+      obtainedAt: new Date().toISOString(),
     });
-    refreshSkinGrid();
+  }
+
+  function handlePurchase(button) {
+    if (!state.shellReady) {
+      showToast('壳页还在准备资源，请稍后再试');
+      return;
+    }
+
+    var skuId = button.getAttribute('data-sku');
+    var title = button.getAttribute('data-title');
+    var price = Number(button.getAttribute('data-price') || 0);
+
+    state.paymentState = '正在创建订单…';
+    refreshUI();
+
+    window.GameBoxBridgeAPI.createPurchaseOrder('star_watch', skuId)
+      .then(function (orderNo) {
+        state.lastOrderNo = orderNo;
+        state.paymentState = '订单已创建，准备支付…';
+        refreshUI();
+        return window.GameBoxBridgeAPI.pay(orderNo).then(function () {
+          state.paymentState = '支付成功，正在发货…';
+          refreshUI();
+          return window.GameBoxBridgeAPI.deliver(orderNo).then(function () {
+            return window.GameBoxBridgeAPI.addToInventory('star_watch', {
+              skuId: skuId,
+              name: title,
+              price: price,
+            }).then(function () {
+              appendInventory({ skuId: skuId, name: title });
+              state.walletBalance = Math.max(0, state.walletBalance - price);
+              state.paymentState = '购买成功，物品已入库';
+              refreshUI();
+              saveProgress();
+              showToast('购买成功：' + title);
+            });
+          });
+        });
+      })
+      .catch(function (error) {
+        state.paymentState = '购买失败';
+        refreshUI();
+        showToast('购买失败：' + (error && error.message ? error.message : '未知错误'));
+      });
+  }
+
+  btnRetryManifest.addEventListener('click', function () {
+    loadManifest();
   });
 
-  btnRefresh.addEventListener('click', function () {
-    syncInventory();
-    showToast('Inventory refreshed');
+  btnOpenGame.addEventListener('click', function () {
+    if (!state.shellReady) {
+      showToast('请先等待 manifest 加载完成');
+      return;
+    }
+    document.querySelector('.shop-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  productButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      handlePurchase(button);
+    });
+  });
+
+  btnSave.addEventListener('click', function () {
+    if (!state.shellReady) {
+      showToast('壳页还没准备好，先等等');
+      return;
+    }
+    saveProgress();
+    showToast('已手动保存');
   });
 
   btnShare.addEventListener('click', function () {
-    sharePurchaseResult();
+    if (!state.shellReady) {
+      showToast('壳页还没准备好，先等等');
+      return;
+    }
+    shareToCommunity();
+    showToast('已发起分享');
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      persistProgress();
+    if (document.hidden && state.shellReady) {
+      saveProgress();
     }
   });
 
+  loadManifest();
   loadToken();
   loadProgress();
-  syncInventory();
   refreshUI();
 })();
 </script>
