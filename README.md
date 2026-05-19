@@ -134,3 +134,17 @@ mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl b
 - 启动命令建议使用 `flutter run -d chrome`；如果只是验证构建链路，也可以使用 `flutter build web --debug`。
 - 已验证命令：`flutter analyze`、`flutter test`、`flutter build web --debug`。
 - Web 默认把启动地址指向 `http://127.0.0.1:8080`，并默认走 demo 数据，浏览器里就能直接跑通“点启动 -> 进入游戏”的链路。
+## 实机连通说明
+
+如果你在真机上看到 `127.0.0.1 拒绝了我们的连接请求`，通常不是后端没起，而是地址指向了手机自己。
+
+- Android 模拟器默认使用 `http://10.0.2.2:8080`
+- Android 真机如果执行了 `adb reverse tcp:8080 tcp:8080`，可以使用 `http://127.0.0.1:8080`
+- Android 真机如果没有做端口反向映射，就要改成电脑局域网 IP，例如 `http://192.168.1.10:8080`
+- 启动器页面现在会直接显示当前后端地址，方便你在进入 WebView 前确认连线对象
+
+建议的排查顺序：
+
+1. 先看启动器页面上的 `当前后端地址`
+2. 再确认后端是否真的在 `8080` 端口监听
+3. 最后确认手机和电脑是否在同一个网络，或是否已经成功执行 `adb reverse`

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/models/launch_models.dart';
 import '../../core/repository/data_providers.dart';
 import '../webview/game_webview_screen.dart';
@@ -173,6 +174,20 @@ class _LaunchReadyView extends StatelessWidget {
                   '启动器现在只负责把你尽快送到壳页，后续的资源判断和按需加载交给游戏内部的 manifest 来处理。',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+                const SizedBox(height: 10),
+                Text(
+                  '当前后端地址：${AppConfig.apiBaseUrl}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (_isLoopbackAddress(AppConfig.apiBaseUrl)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '提示：如果这是实机测试，127.0.0.1 指向手机自己；请改用电脑局域网 IP，或先执行 adb reverse tcp:8080 tcp:8080。',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.error,
+                        ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 8,
@@ -313,6 +328,10 @@ class _LaunchReadyView extends StatelessWidget {
       ],
     );
   }
+}
+
+bool _isLoopbackAddress(String baseUrl) {
+  return baseUrl.contains('127.0.0.1') || baseUrl.contains('localhost');
 }
 
 class _LaunchPill extends StatelessWidget {

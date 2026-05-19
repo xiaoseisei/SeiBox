@@ -178,3 +178,17 @@ Content-Type: application/json
 - Web 调试建议使用 `flutter run -d chrome`，移动端继续使用 `flutter run -d android`。
 - 已验证：`flutter analyze`、`flutter test`、`flutter build web --debug`。
 - Web 模式默认资源基址是 `http://127.0.0.1:8080`，这样启动会话拿到的 `launchUrl` 能直接指向本地后端的 H5 页面。
+## 实机调试补充
+
+这次 `127.0.0.1` 拒绝连接的根因，通常是把地址指到了手机自己，而不是电脑上的后端。
+
+- 模拟器默认用 `http://10.0.2.2:8080`
+- 真机如果已经执行 `adb reverse tcp:8080 tcp:8080`，可以用 `http://127.0.0.1:8080`
+- 真机如果没有做 `adb reverse`，就必须改成电脑局域网 IP
+- 启动器页面已经展示当前后端地址，便于在进 WebView 前确认实际连线目标
+
+推荐的验证动作：
+
+1. 打开启动器，先确认当前后端地址
+2. 再确认后端 `8080` 是否真的启动
+3. 如果是实机，优先判断你走的是 `adb reverse` 还是局域网直连
