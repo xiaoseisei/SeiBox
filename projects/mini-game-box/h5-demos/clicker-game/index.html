@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Clicker Adventure</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg1: #0b132b;
+    --bg2: #1c2541;
+    --bg3: #3a506b;
+    --accent: #f6bd60;
+    --accent-2: #ff6b6b;
+    --text-soft: rgba(255, 255, 255, 0.74);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(circle at top, rgba(246, 189, 96, 0.16), transparent 38%),
+      linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .shell {
+    width: min(720px, 100%);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 18px;
+    display: grid;
+    gap: 16px;
+  }
+  .hero, .panel, .actions {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.2);
+  }
+  .hero {
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+  }
+  .eyebrow {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .title { margin: 0; font-size: 30px; line-height: 1.1; }
+  .subtitle { margin: 10px 0 0; color: var(--text-soft); line-height: 1.6; }
+  .hero-stat {
+    min-width: 140px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.18);
+    text-align: center;
+  }
+  .hero-stat .label { color: var(--text-soft); font-size: 12px; }
+  .hero-stat .value { font-size: 34px; font-weight: 800; margin-top: 6px; }
+  .game-stage {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    padding: 18px;
+  }
+  .coin {
+    width: 210px;
+    height: 210px;
+    border: none;
+    border-radius: 50%;
+    font-size: 56px;
+    cursor: pointer;
+    color: #fff;
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.08) 24%, transparent 25%),
+      radial-gradient(circle at 50% 38%, #ffd166, #f77f00 58%, #d62828 100%);
+    box-shadow:
+      0 0 0 10px rgba(255, 255, 255, 0.06),
+      0 24px 80px rgba(245, 126, 0, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .coin:active {
+    transform: scale(0.95);
+    box-shadow:
+      0 0 0 10px rgba(255, 255, 255, 0.08),
+      0 18px 60px rgba(245, 126, 0, 0.28);
+  }
+  .coin-sub { color: var(--text-soft); font-size: 14px; text-align: center; }
+  .panel { padding: 16px 18px; }
+  .panel h2 { margin: 0 0 10px; font-size: 18px; }
+  .progress-row, .bridge-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px;
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+  .bar {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar > div {
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #ff7b7b);
+    transition: width 0.25s ease;
+  }
+  .actions {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .btn {
+    border: none;
+    border-radius: 16px;
+    padding: 15px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-save { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .btn-share { background: linear-gradient(135deg, var(--accent-2), #ff4d6d); color: #fff; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .float-text {
+    position: fixed;
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffd166;
+    pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards;
+    text-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 78px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.88);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    z-index: 100;
+    animation: fadeInOut 2s ease forwards;
+  }
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+    15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @media (max-width: 640px) {
+    .hero { flex-direction: column; align-items: stretch; }
+    .hero-stat { min-width: 0; }
+    .actions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">H5 Bridge Test</p>
+      <h1 class="title">Clicker Adventure</h1>
+      <p class="subtitle">Click to collect gold, level up, save progress, and share your run. This demo covers getToken, loadProgress, saveProgress, and shareToCommunity.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="label">Gold</div>
+      <div class="value"><span id="goldDisplay">0</span></div>
+    </div>
+  </section>
+
+  <section class="game-stage panel">
+    <button class="coin" id="clickTarget" aria-label="Click to collect gold">*</button>
+    <div class="coin-sub">Each click gives +<span id="clickPowerDisplay">1</span> gold. Reach the target to level up.</div>
+    <div class="badge">Lv <span id="levelDisplay">1</span> | Target <span id="targetDisplay">100</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Progress</h2>
+    <div class="progress-row">
+      <span>Current level progress</span>
+      <span><span id="levelProgressText">0</span>%</span>
+    </div>
+    <div class="bar"><div id="progressFill"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Bridge Status</h2>
+    <div class="bridge-row">
+      <span>Token</span>
+      <span id="tokenDisplay">Loading...</span>
+    </div>
+    <div class="bridge-row">
+      <span>Save state</span>
+      <span id="saveStateDisplay">Waiting</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Coverage</h2>
+    <div class="subtitle" style="margin-top: 0;">This demo validates token loading, save/load, auto-save on background, and community sharing.</div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-save" id="btnSave">Save Progress</button>
+    <button class="btn btn-share" id="btnShare">Share Result</button>
+  </div>
+</div>
+
+<script src="../shared/game-box-bridge.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var GAME_ID = 'clicker_adventure';
+  var state = {
+    gold: 0,
+    level: 1,
+    levelGold: 0,
+    clickPower: 1,
+    totalClicks: 0,
+    token: '',
+    saveState: 'Waiting',
+  };
+
+  var elGold = document.getElementById('goldDisplay');
+  var elLevel = document.getElementById('levelDisplay');
+  var elTarget = document.getElementById('targetDisplay');
+  var elProgress = document.getElementById('progressFill');
+  var elLevelProgressText = document.getElementById('levelProgressText');
+  var elClickPower = document.getElementById('clickPowerDisplay');
+  var elToken = document.getElementById('tokenDisplay');
+  var elSaveState = document.getElementById('saveStateDisplay');
+  var clickTarget = document.getElementById('clickTarget');
+  var btnSave = document.getElementById('btnSave');
+  var btnShare = document.getElementById('btnShare');
+
+  function levelTarget(level) {
+    return level * 100;
+  }
+
+  function showToast(message) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    document.body.appendChild(el);
+    setTimeout(function () {
+      el.remove();
+    }, 2000);
+  }
+
+  function refreshUI() {
+    var target = levelTarget(state.level);
+    var progress = Math.min(100, Math.round((state.levelGold / target) * 100));
+
+    elGold.textContent = state.gold;
+    elLevel.textContent = state.level;
+    elTarget.textContent = target;
+    elClickPower.textContent = state.clickPower;
+    elLevelProgressText.textContent = progress;
+    elProgress.style.width = progress + '%';
+    elToken.textContent = state.token || 'Loading...';
+    elSaveState.textContent = state.saveState;
+  }
+
+  function persistProgress() {
+    return window.GameBoxBridgeAPI.saveProgress(GAME_ID, {
+      gold: state.gold,
+      level: state.level,
+      levelGold: state.levelGold,
+      clickPower: state.clickPower,
+      totalClicks: state.totalClicks,
+    }).then(function () {
+      state.saveState = 'Saved';
+      refreshUI();
+    }).catch(function (error) {
+      state.saveState = 'Save failed';
+      refreshUI();
+      showToast('Save failed: ' + (error && error.message ? error.message : 'unknown error'));
+    });
+  }
+
+  function checkLevelUp() {
+    var target = levelTarget(state.level);
+    var leveledUp = false;
+
+    while (state.levelGold >= target) {
+      leveledUp = true;
+      state.levelGold -= target;
+      state.level += 1;
+      if (state.level % 5 === 0) {
+        state.clickPower += 1;
+      }
+      target = levelTarget(state.level);
+    }
+
+    if (leveledUp) {
+      showToast('Level up! Stage ' + state.level);
+      persistProgress();
+    }
+  }
+
+  function loadProgress() {
+    return window.GameBoxBridgeAPI.loadProgress(GAME_ID).then(function (data) {
+      if (data) {
+        state.gold = data.gold || 0;
+        state.level = data.level || 1;
+        state.levelGold = data.levelGold || 0;
+        state.clickPower = data.clickPower || 1;
+        state.totalClicks = data.totalClicks || 0;
+        state.saveState = 'Loaded';
+        showToast('Save data loaded');
+      } else {
+        state.saveState = 'No save';
+        showToast('New run started');
+      }
+      refreshUI();
+    }).catch(function (error) {
+      state.saveState = 'Load failed';
+      refreshUI();
+      showToast('Load failed: ' + (error && error.message ? error.message : 'unknown error'));
+    });
+  }
+
+  function loadToken() {
+    return window.GameBoxBridgeAPI.getToken().then(function (token) {
+      state.token = token || '';
+      refreshUI();
+    }).catch(function () {
+      state.token = 'Failed';
+      refreshUI();
+    });
+  }
+
+  function shareToCommunity() {
+    var message = 'I reached stage ' + state.level + ' with ' + state.gold + ' gold. Come challenge me!';
+    window.GameBoxBridgeAPI.shareToCommunity('Clicker Adventure Result', message, null);
+  }
+
+  clickTarget.addEventListener('click', function (event) {
+    state.gold += state.clickPower;
+    state.levelGold += state.clickPower;
+    state.totalClicks += 1;
+    refreshUI();
+
+    var floatText = document.createElement('div');
+    floatText.className = 'float-text';
+    floatText.textContent = '+' + state.clickPower;
+    floatText.style.left = (event.clientX - 20) + 'px';
+    floatText.style.top = (event.clientY - 10) + 'px';
+    document.body.appendChild(floatText);
+    setTimeout(function () {
+      floatText.remove();
+    }, 850);
+
+    checkLevelUp();
+  });
+
+  btnSave.addEventListener('click', function () {
+    persistProgress();
+    showToast('Saved manually');
+  });
+
+  btnShare.addEventListener('click', function () {
+    shareToCommunity();
+    showToast('Share requested');
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      persistProgress();
+    }
+  });
+
+  loadToken();
+  loadProgress();
+  refreshUI();
+})();
+</script>
+</body>
+</html>

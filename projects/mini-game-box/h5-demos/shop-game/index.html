@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Skin Shop</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg1: #111827;
+    --bg2: #1f2937;
+    --bg3: #3b0764;
+    --accent: #f6d365;
+    --accent-2: #e11d48;
+    --text-soft: rgba(255, 255, 255, 0.72);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(circle at top, rgba(225, 29, 72, 0.14), transparent 36%),
+      linear-gradient(180deg, var(--bg1), var(--bg2) 60%, var(--bg3));
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .shell {
+    width: min(920px, 100%);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 18px;
+    display: grid;
+    gap: 16px;
+  }
+  .hero, .panel, .tabs, .inventory-bar {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.2);
+  }
+  .hero {
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+  }
+  .eyebrow {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .title { margin: 0; font-size: 30px; line-height: 1.1; }
+  .subtitle { margin: 10px 0 0; color: var(--text-soft); line-height: 1.6; }
+  .hero-stat {
+    min-width: 150px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    text-align: center;
+  }
+  .hero-stat .label { color: var(--text-soft); font-size: 12px; }
+  .hero-stat .value { font-size: 30px; font-weight: 800; margin-top: 6px; }
+  .panel { padding: 16px 18px; }
+  .panel h2 { margin: 0 0 10px; font-size: 18px; }
+  .preview {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 14px 12px;
+  }
+  .avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 72px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+  }
+  .skin-default { background: linear-gradient(135deg, #64748b, #94a3b8); }
+  .skin-fire { background: linear-gradient(135deg, #ef4444, #fb7185); }
+  .skin-ice { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+  .skin-shadow { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+  .skin-golden { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+  .skin-forest { background: linear-gradient(135deg, #10b981, #22c55e); }
+  .skin-name { font-size: 18px; font-weight: 800; }
+  .skin-badge { color: var(--text-soft); font-size: 13px; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    padding: 6px;
+    gap: 6px;
+  }
+  .tab {
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text-soft);
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab.active { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  .skin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .skin-card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 14px;
+    cursor: pointer;
+    display: grid;
+    gap: 10px;
+    min-height: 220px;
+  }
+  .skin-card.owned { border-color: rgba(34, 197, 94, 0.4); }
+  .skin-card.equipped { border-color: rgba(225, 29, 72, 0.8); box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.4); }
+  .skin-preview {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+  }
+  .skin-label { font-weight: 800; font-size: 16px; }
+  .skin-desc { color: var(--text-soft); font-size: 13px; line-height: 1.5; min-height: 38px; }
+  .skin-price { color: var(--accent); font-weight: 800; }
+  .skin-owned { color: #4ade80; font-weight: 800; }
+  .inventory-bar {
+    padding: 14px 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+  .meta-row strong { color: #fff; }
+  .inventory-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .inventory-pill {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .btn {
+    border: none;
+    border-radius: 16px;
+    padding: 15px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-share { background: linear-gradient(135deg, var(--accent-2), #fb7185); color: #fff; }
+  .btn-refresh { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 72px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.88);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    z-index: 100;
+    animation: fadeInOut 2s ease forwards;
+  }
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+    15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @media (max-width: 680px) {
+    .hero { flex-direction: column; align-items: stretch; }
+    .hero-stat { min-width: 0; }
+    .actions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">IAP / Inventory Test</p>
+      <h1 class="title">Skin Shop</h1>
+      <p class="subtitle">This page validates payment, delivery, inventory, save/load, and token injection in a single flow.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="label">Coins</div>
+      <div class="value">$<span id="coinDisplay">0</span></div>
+    </div>
+  </section>
+
+  <section class="panel preview">
+    <div class="avatar skin-default" id="characterPreview">#</div>
+    <div class="skin-name" id="skinNameDisplay">Default Look</div>
+    <div class="skin-badge" id="skinBadge">Owned 1 / 6</div>
+  </section>
+
+  <section class="panel">
+    <h2>Bridge Status</h2>
+    <div class="meta-row">
+      <span>Token</span>
+      <strong id="tokenDisplay">Loading...</strong>
+    </div>
+    <div class="meta-row">
+      <span>Inventory count</span>
+      <strong id="inventoryCountDisplay">0</strong>
+    </div>
+    <div class="meta-row">
+      <span>Save state</span>
+      <strong id="saveStateDisplay">Waiting</strong>
+    </div>
+  </section>
+
+  <section class="tabs" id="tabBar">
+    <button class="tab active" data-tab="shop">Shop</button>
+    <button class="tab" data-tab="owned">Owned</button>
+  </section>
+
+  <section class="inventory-bar">
+    <div class="meta-row">
+      <span>Inventory preview</span>
+      <strong>Validates getInventory / addToInventory</strong>
+    </div>
+    <div class="inventory-list" id="inventoryList"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Skin List</h2>
+    <div class="skin-grid" id="skinGrid"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-refresh" id="btnRefresh">Refresh Inventory</button>
+    <button class="btn btn-share" id="btnShare">Share Purchase</button>
+  </div>
+</div>
+
+<script src="../shared/game-box-bridge.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var GAME_ID = 'skin_shop';
+  var SKINS = [
+    { id: 'default', name: 'Default Look', icon: '#', cssClass: 'skin-default', price: 0, description: 'A free starter look that can always be equipped.' },
+    { id: 'fire', name: 'Fire Warrior', icon: '*', cssClass: 'skin-fire', price: 100, description: 'Purchasing this item should create order, pay, and deliver.' },
+    { id: 'ice', name: 'Ice Mage', icon: '~', cssClass: 'skin-ice', price: 150, description: 'Useful for validating another SKU with the same flow.' },
+    { id: 'shadow', name: 'Shadow Assassin', icon: '^', cssClass: 'skin-shadow', price: 200, description: 'Lets us verify equip state after delivery.' },
+    { id: 'golden', name: 'Golden Knight', icon: '@', cssClass: 'skin-golden', price: 300, description: 'High price item for insufficient balance checks.' },
+    { id: 'forest', name: 'Forest Spirit', icon: '&', cssClass: 'skin-forest', price: 250, description: 'Buying this item should refresh the inventory list.' },
+  ];
+
+  var state = {
+    coins: 500,
+    ownedSkins: ['default'],
+    equippedSkin: 'default',
+    token: '',
+    inventory: [],
+    saveState: 'Waiting',
+  };
+  var currentTab = 'shop';
+
+  var elCoin = document.getElementById('coinDisplay');
+  var elChar = document.getElementById('characterPreview');
+  var elSkinName = document.getElementById('skinNameDisplay');
+  var elSkinBadge = document.getElementById('skinBadge');
+  var elSkinGrid = document.getElementById('skinGrid');
+  var elToken = document.getElementById('tokenDisplay');
+  var elInventoryCount = document.getElementById('inventoryCountDisplay');
+  var elInventoryList = document.getElementById('inventoryList');
+  var elSaveState = document.getElementById('saveStateDisplay');
+  var btnRefresh = document.getElementById('btnRefresh');
+  var btnShare = document.getElementById('btnShare');
+
+  function showToast(message) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    document.body.appendChild(el);
+    setTimeout(function () {
+      el.remove();
+    }, 2000);
+  }
+
+  function getSkin(id) {
+    for (var i = 0; i < SKINS.length; i += 1) {
+      if (SKINS[i].id === id) {
+        return SKINS[i];
+      }
+    }
+    return SKINS[0];
+  }
+
+  function renderInventory() {
+    elInventoryCount.textContent = state.inventory.length;
+    elInventoryList.innerHTML = state.inventory.length
+      ? state.inventory.map(function (item) {
+          return '<span class="inventory-pill">' + (item.name || item.skinId || item.type || 'Unknown Item') + '</span>';
+        }).join('')
+      : '<span class="inventory-pill">No inventory yet</span>';
+  }
+
+  function refreshSkinGrid() {
+    var items = currentTab === 'owned'
+      ? SKINS.filter(function (skin) { return state.ownedSkins.indexOf(skin.id) !== -1; })
+      : SKINS;
+
+    elSkinGrid.innerHTML = items.map(function (skin) {
+      var owned = state.ownedSkins.indexOf(skin.id) !== -1;
+      var equipped = state.equippedSkin === skin.id;
+      return [
+        '<div class="skin-card' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '') + '" data-skin="' + skin.id + '">',
+          '<div class="skin-preview ' + skin.cssClass + '">' + skin.icon + '</div>',
+          '<div class="skin-label">' + skin.name + '</div>',
+          '<div class="skin-desc">' + skin.description + '</div>',
+          owned
+            ? '<div class="skin-owned">' + (equipped ? 'Equipped' : 'Owned') + '</div>'
+            : '<div class="skin-price">$ ' + skin.price + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+
+    Array.prototype.forEach.call(elSkinGrid.querySelectorAll('.skin-card'), function (card) {
+      card.addEventListener('click', function () {
+        handleSkinClick(card.getAttribute('data-skin'));
+      });
+    });
+  }
+
+  function refreshUI() {
+    var skin = getSkin(state.equippedSkin);
+    elCoin.textContent = state.coins;
+    elChar.className = 'avatar ' + skin.cssClass;
+    elChar.textContent = skin.icon;
+    elSkinName.textContent = skin.name;
+    elSkinBadge.textContent = 'Owned ' + state.ownedSkins.length + ' / ' + SKINS.length;
+    elToken.textContent = state.token || 'Loading...';
+    elSaveState.textContent = state.saveState;
+    renderInventory();
+    refreshSkinGrid();
+  }
+
+  function persistProgress() {
+    return window.GameBoxBridgeAPI.saveProgress(GAME_ID, {
+      coins: state.coins,
+      ownedSkins: state.ownedSkins,
+      equippedSkin: state.equippedSkin,
+    }).then(function () {
+      state.saveState = 'Saved';
+      refreshUI();
+    }).catch(function (error) {
+      state.saveState = 'Save failed';
+      refreshUI();
+      showToast('Save failed: ' + (error && error.message ? error.message : 'unknown error'));
+    });
+  }
+
+  function loadToken() {
+    return window.GameBoxBridgeAPI.getToken().then(function (token) {
+      state.token = token || '';
+      refreshUI();
+    }).catch(function () {
+      state.token = 'Failed';
+      refreshUI();
+    });
+  }
+
+  function loadProgress() {
+    return window.GameBoxBridgeAPI.loadProgress(GAME_ID).then(function (data) {
+      if (data) {
+        state.coins = data.coins || 500;
+        state.ownedSkins = data.ownedSkins || ['default'];
+        state.equippedSkin = data.equippedSkin || 'default';
+        state.saveState = 'Loaded';
+        showToast('Save data loaded');
+      } else {
+        state.saveState = 'No save';
+        showToast('First visit to the shop');
+      }
+      refreshUI();
+    }).catch(function (error) {
+      state.saveState = 'Load failed';
+      refreshUI();
+      showToast('Load failed: ' + (error && error.message ? error.message : 'unknown error'));
+    });
+  }
+
+  function syncInventory() {
+    return window.GameBoxBridgeAPI.getInventory(GAME_ID).then(function (items) {
+      state.inventory = Array.isArray(items) ? items : [];
+      refreshUI();
+    }).catch(function () {
+      state.inventory = [];
+      refreshUI();
+    });
+  }
+
+  function equipSkin(skinId) {
+    state.equippedSkin = skinId;
+    showToast('Equipped ' + getSkin(skinId).name);
+    persistProgress();
+  }
+
+  function purchaseSkin(skinId) {
+    var skin = getSkin(skinId);
+
+    if (state.coins < skin.price) {
+      showToast('Not enough coins. Need ' + (skin.price - state.coins) + ' more.');
+      return;
+    }
+
+    showToast('Creating order...');
+    window.GameBoxBridgeAPI.createPurchaseOrder(GAME_ID, skinId).then(function (orderNo) {
+      return window.GameBoxBridgeAPI.pay(orderNo).then(function (success) {
+        if (!success) {
+          throw new Error('Payment failed');
+        }
+        return window.GameBoxBridgeAPI.deliver(orderNo).then(function () {
+          return window.GameBoxBridgeAPI.addToInventory(GAME_ID, {
+            type: 'skin',
+            skinId: skinId,
+            name: skin.name,
+            orderNo: orderNo,
+          });
+        }).then(function (items) {
+          state.coins -= skin.price;
+          if (state.ownedSkins.indexOf(skinId) === -1) {
+            state.ownedSkins.push(skinId);
+          }
+          state.equippedSkin = skinId;
+          state.inventory = Array.isArray(items) ? items : state.inventory;
+          showToast('Purchased: ' + skin.name);
+          persistProgress();
+          syncInventory();
+          refreshUI();
+        });
+      });
+    }).catch(function (error) {
+      showToast((error && error.message) ? error.message : 'Purchase flow failed');
+      syncInventory();
+    });
+  }
+
+  function handleSkinClick(skinId) {
+    if (state.equippedSkin === skinId) {
+      showToast('This skin is already equipped');
+      return;
+    }
+    if (state.ownedSkins.indexOf(skinId) !== -1) {
+      equipSkin(skinId);
+      return;
+    }
+    purchaseSkin(skinId);
+  }
+
+  function sharePurchaseResult() {
+    var equipped = getSkin(state.equippedSkin);
+    var message = 'I now own ' + state.ownedSkins.length + ' skins, and my current equipped look is ' + equipped.name + '.';
+    window.GameBoxBridgeAPI.shareToCommunity('Skin Shop Result', message, null);
+    showToast('Share requested');
+  }
+
+  document.getElementById('tabBar').addEventListener('click', function (event) {
+    var tab = event.target.closest('.tab');
+    if (!tab) {
+      return;
+    }
+    currentTab = tab.getAttribute('data-tab');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (item) {
+      item.classList.toggle('active', item === tab);
+    });
+    refreshSkinGrid();
+  });
+
+  btnRefresh.addEventListener('click', function () {
+    syncInventory();
+    showToast('Inventory refreshed');
+  });
+
+  btnShare.addEventListener('click', function () {
+    sharePurchaseResult();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      persistProgress();
+    }
+  });
+
+  loadToken();
+  loadProgress();
+  syncInventory();
+  refreshUI();
+})();
+</script>
+</body>
+</html>
