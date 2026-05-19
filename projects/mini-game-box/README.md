@@ -6,7 +6,7 @@ Mini Game Box 是一个以 `Flutter + Spring Boot` 为核心的单机优先游�
 
 - Flutter 客户端已经具备四个主 Tab：`首页`、`社区`、`游戏库`、`我的`
 - 首页、游戏详情页、启动页、`WebView` 承载页和 `MiniBoxBridge` 已经接通
-- 两个自制 H5 测试游戏已接入：`点击冒险` 负责存档/分享，`皮肤商店` 负责支付/背包/发货
+- 两个自制 H5 测试游戏已接入：`像素冒险` 负责存档/分享，`星际守望` 负责支付/背包/发货
 - 后端会把项目内 `h5-demos/` 目录映射成 `/h5/**`，方便直接启动这两个测试游戏
 - 这两个 H5 测试游戏目前已经补成“可直接启动”的稳定版，浏览器下会自动走 mock bridge，Flutter WebView 下会走 `MiniBoxBridge`
 - 详情页已经补成「封面 + 评分 + 标签 + 启动入口 + 启动链路 + 最近游玩 + 同类推荐」的组合页
@@ -89,8 +89,8 @@ mvn -pl box-bootstrap -am spring-boot:run
 
 在后端服务可用后，直接打开下面两个地址即可：
 
-- `点击冒险`：`http://127.0.0.1:8080/h5/clicker-game/index.html`
-- `皮肤商店`：`http://127.0.0.1:8080/h5/shop-game/index.html`
+- `像素冒险`：`http://127.0.0.1:8080/h5/clicker-game/index.html`
+- `星际守望`：`http://127.0.0.1:8080/h5/shop-game/index.html`
 
 这两个页面会自动加载 `projects/mini-game-box/h5-demos/shared/game-box-bridge.js`，浏览器环境下会使用 mock bridge，自测时可以直接完成存档、分享、支付、发货和背包刷新验证。
 
@@ -135,8 +135,8 @@ Content-Type: application/json
 - 启动页：看会话、资源和 WebView 入口
 - 游戏库：看最近游玩并继续进入详情
 - 我的：看登录态、余额、订单和账号信息
-- `h5-demos/clicker-game/index.html`：点击冒险测试页
-- `h5-demos/shop-game/index.html`：皮肤商店测试页
+- `h5-demos/clicker-game/index.html`：像素冒险测试页
+- `h5-demos/shop-game/index.html`：星际守望测试页
 
 ## 后续优化项
 

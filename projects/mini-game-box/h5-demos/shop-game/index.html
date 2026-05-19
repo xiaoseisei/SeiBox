@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Skin Shop</title>
+<title>星际守望</title>
 <style>
   :root {
     color-scheme: dark;
@@ -208,59 +208,59 @@
 <div class="shell">
   <section class="hero">
     <div>
-      <p class="eyebrow">IAP / Inventory Test</p>
-      <h1 class="title">Skin Shop</h1>
-      <p class="subtitle">This page validates payment, delivery, inventory, save/load, and token injection in a single flow.</p>
+      <p class="eyebrow">内购 / 背包测试</p>
+      <h1 class="title">星际守望</h1>
+      <p class="subtitle">这个页面验证支付、发货、背包、存档和 token 注入是否能在同一条链路里跑完。</p>
     </div>
     <div class="hero-stat">
-      <div class="label">Coins</div>
+      <div class="label">星币</div>
       <div class="value">$<span id="coinDisplay">0</span></div>
     </div>
   </section>
 
   <section class="panel preview">
     <div class="avatar skin-default" id="characterPreview">#</div>
-    <div class="skin-name" id="skinNameDisplay">Default Look</div>
-    <div class="skin-badge" id="skinBadge">Owned 1 / 6</div>
+    <div class="skin-name" id="skinNameDisplay">默认外观</div>
+    <div class="skin-badge" id="skinBadge">已拥有 1 / 6</div>
   </section>
 
   <section class="panel">
-    <h2>Bridge Status</h2>
+    <h2>桥接状态</h2>
     <div class="meta-row">
-      <span>Token</span>
-      <strong id="tokenDisplay">Loading...</strong>
+      <span>登录凭证</span>
+      <strong id="tokenDisplay">加载中...</strong>
     </div>
     <div class="meta-row">
-      <span>Inventory count</span>
+      <span>背包数量</span>
       <strong id="inventoryCountDisplay">0</strong>
     </div>
     <div class="meta-row">
-      <span>Save state</span>
-      <strong id="saveStateDisplay">Waiting</strong>
+      <span>存档状态</span>
+      <strong id="saveStateDisplay">等待加载</strong>
     </div>
   </section>
 
   <section class="tabs" id="tabBar">
-    <button class="tab active" data-tab="shop">Shop</button>
-    <button class="tab" data-tab="owned">Owned</button>
+    <button class="tab active" data-tab="shop">商店</button>
+    <button class="tab" data-tab="owned">已拥有</button>
   </section>
 
   <section class="inventory-bar">
     <div class="meta-row">
-      <span>Inventory preview</span>
-      <strong>Validates getInventory / addToInventory</strong>
+      <span>背包预览</span>
+      <strong>验证 getInventory / addToInventory</strong>
     </div>
     <div class="inventory-list" id="inventoryList"></div>
   </section>
 
   <section class="panel">
-    <h2>Skin List</h2>
+    <h2>装备列表</h2>
     <div class="skin-grid" id="skinGrid"></div>
   </section>
 
   <div class="actions">
-    <button class="btn btn-refresh" id="btnRefresh">Refresh Inventory</button>
-    <button class="btn btn-share" id="btnShare">Share Purchase</button>
+    <button class="btn btn-refresh" id="btnRefresh">刷新背包</button>
+    <button class="btn btn-share" id="btnShare">分享购买结果</button>
   </div>
 </div>
 
@@ -269,14 +269,14 @@
 (function () {
   'use strict';
 
-  var GAME_ID = 'skin_shop';
+  var GAME_ID = 'star_watch';
   var SKINS = [
-    { id: 'default', name: 'Default Look', icon: '#', cssClass: 'skin-default', price: 0, description: 'A free starter look that can always be equipped.' },
-    { id: 'fire', name: 'Fire Warrior', icon: '*', cssClass: 'skin-fire', price: 100, description: 'Purchasing this item should create order, pay, and deliver.' },
-    { id: 'ice', name: 'Ice Mage', icon: '~', cssClass: 'skin-ice', price: 150, description: 'Useful for validating another SKU with the same flow.' },
-    { id: 'shadow', name: 'Shadow Assassin', icon: '^', cssClass: 'skin-shadow', price: 200, description: 'Lets us verify equip state after delivery.' },
-    { id: 'golden', name: 'Golden Knight', icon: '@', cssClass: 'skin-golden', price: 300, description: 'High price item for insufficient balance checks.' },
-    { id: 'forest', name: 'Forest Spirit', icon: '&', cssClass: 'skin-forest', price: 250, description: 'Buying this item should refresh the inventory list.' },
+    { id: 'default', name: '默认外观', icon: '#', cssClass: 'skin-default', price: 0, description: '基础外观，任何时候都可以装备。' },
+    { id: 'fire', name: '烈焰护卫', icon: '*', cssClass: 'skin-fire', price: 100, description: '购买后应完成下单、支付和发货。' },
+    { id: 'ice', name: '冰霜舰长', icon: '~', cssClass: 'skin-ice', price: 150, description: '用于验证另一条 SKU 的完整流程。' },
+    { id: 'shadow', name: '暗影游骑', icon: '^', cssClass: 'skin-shadow', price: 200, description: '确认发货后能够正确装备。' },
+    { id: 'golden', name: '黄金守望', icon: '@', cssClass: 'skin-golden', price: 300, description: '高价物品用来测试余额不足场景。' },
+    { id: 'forest', name: '森林信标', icon: '&', cssClass: 'skin-forest', price: 250, description: '购买后应刷新背包列表。' },
   ];
 
   var state = {
@@ -375,12 +375,12 @@
       ownedSkins: state.ownedSkins,
       equippedSkin: state.equippedSkin,
     }).then(function () {
-      state.saveState = 'Saved';
+      state.saveState = '已保存';
       refreshUI();
     }).catch(function (error) {
-      state.saveState = 'Save failed';
+      state.saveState = '保存失败';
       refreshUI();
-      showToast('Save failed: ' + (error && error.message ? error.message : 'unknown error'));
+      showToast('保存失败：' + (error && error.message ? error.message : '未知错误'));
     });
   }
 
@@ -389,7 +389,7 @@
       state.token = token || '';
       refreshUI();
     }).catch(function () {
-      state.token = 'Failed';
+      state.token = '获取失败';
       refreshUI();
     });
   }
@@ -400,17 +400,17 @@
         state.coins = data.coins || 500;
         state.ownedSkins = data.ownedSkins || ['default'];
         state.equippedSkin = data.equippedSkin || 'default';
-        state.saveState = 'Loaded';
-        showToast('Save data loaded');
+        state.saveState = '已读取存档';
+        showToast('存档已加载');
       } else {
-        state.saveState = 'No save';
-        showToast('First visit to the shop');
+        state.saveState = '暂无存档';
+        showToast('首次进入星际守望');
       }
       refreshUI();
     }).catch(function (error) {
-      state.saveState = 'Load failed';
+      state.saveState = '读取失败';
       refreshUI();
-      showToast('Load failed: ' + (error && error.message ? error.message : 'unknown error'));
+      showToast('读取存档失败：' + (error && error.message ? error.message : '未知错误'));
     });
   }
 
@@ -426,7 +426,7 @@
 
   function equipSkin(skinId) {
     state.equippedSkin = skinId;
-    showToast('Equipped ' + getSkin(skinId).name);
+      showToast('已装备 ' + getSkin(skinId).name);
     persistProgress();
   }
 
@@ -434,15 +434,15 @@
     var skin = getSkin(skinId);
 
     if (state.coins < skin.price) {
-      showToast('Not enough coins. Need ' + (skin.price - state.coins) + ' more.');
+      showToast('星币不足，还差 ' + (skin.price - state.coins) + ' 枚。');
       return;
     }
 
-    showToast('Creating order...');
+    showToast('正在创建订单');
     window.GameBoxBridgeAPI.createPurchaseOrder(GAME_ID, skinId).then(function (orderNo) {
       return window.GameBoxBridgeAPI.pay(orderNo).then(function (success) {
         if (!success) {
-          throw new Error('Payment failed');
+          throw new Error('支付失败');
         }
         return window.GameBoxBridgeAPI.deliver(orderNo).then(function () {
           return window.GameBoxBridgeAPI.addToInventory(GAME_ID, {
@@ -458,21 +458,21 @@
           }
           state.equippedSkin = skinId;
           state.inventory = Array.isArray(items) ? items : state.inventory;
-          showToast('Purchased: ' + skin.name);
+          showToast('购买成功：' + skin.name);
           persistProgress();
           syncInventory();
           refreshUI();
         });
       });
     }).catch(function (error) {
-      showToast((error && error.message) ? error.message : 'Purchase flow failed');
+      showToast((error && error.message) ? error.message : '购买流程失败');
       syncInventory();
     });
   }
 
   function handleSkinClick(skinId) {
     if (state.equippedSkin === skinId) {
-      showToast('This skin is already equipped');
+      showToast('当前已经装备该外观');
       return;
     }
     if (state.ownedSkins.indexOf(skinId) !== -1) {
@@ -484,9 +484,9 @@
 
   function sharePurchaseResult() {
     var equipped = getSkin(state.equippedSkin);
-    var message = 'I now own ' + state.ownedSkins.length + ' skins, and my current equipped look is ' + equipped.name + '.';
-    window.GameBoxBridgeAPI.shareToCommunity('Skin Shop Result', message, null);
-    showToast('Share requested');
+    var message = '我在星际守望里已经拥有 ' + state.ownedSkins.length + ' 个外观，当前装备的是 ' + equipped.name + '。';
+    window.GameBoxBridgeAPI.shareToCommunity('星际守望结果', message, null);
+    showToast('已发起分享');
   }
 
   document.getElementById('tabBar').addEventListener('click', function (event) {

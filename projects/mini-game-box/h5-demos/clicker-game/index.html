@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Clicker Adventure</title>
+<title>像素冒险</title>
 <style>
   :root {
     color-scheme: dark;
@@ -191,51 +191,51 @@
 <div class="shell">
   <section class="hero">
     <div>
-      <p class="eyebrow">H5 Bridge Test</p>
-      <h1 class="title">Clicker Adventure</h1>
-      <p class="subtitle">Click to collect gold, level up, save progress, and share your run. This demo covers getToken, loadProgress, saveProgress, and shareToCommunity.</p>
+      <p class="eyebrow">H5 桥接测试</p>
+      <h1 class="title">像素冒险</h1>
+      <p class="subtitle">点击收集金币、升级关卡、保存进度并分享战绩。这个页面覆盖 getToken、loadProgress、saveProgress 和 shareToCommunity。</p>
     </div>
     <div class="hero-stat">
-      <div class="label">Gold</div>
+      <div class="label">金币</div>
       <div class="value"><span id="goldDisplay">0</span></div>
     </div>
   </section>
 
   <section class="game-stage panel">
     <button class="coin" id="clickTarget" aria-label="Click to collect gold">*</button>
-    <div class="coin-sub">Each click gives +<span id="clickPowerDisplay">1</span> gold. Reach the target to level up.</div>
-    <div class="badge">Lv <span id="levelDisplay">1</span> | Target <span id="targetDisplay">100</span></div>
+    <div class="coin-sub">每次点击 +<span id="clickPowerDisplay">1</span> 金币，达到目标后自动升级。</div>
+    <div class="badge">Lv <span id="levelDisplay">1</span> · 目标 <span id="targetDisplay">100</span></div>
   </section>
 
   <section class="panel">
-    <h2>Progress</h2>
+    <h2>进度</h2>
     <div class="progress-row">
-      <span>Current level progress</span>
+      <span>当前关卡进度</span>
       <span><span id="levelProgressText">0</span>%</span>
     </div>
     <div class="bar"><div id="progressFill"></div></div>
   </section>
 
   <section class="panel">
-    <h2>Bridge Status</h2>
+    <h2>桥接状态</h2>
     <div class="bridge-row">
-      <span>Token</span>
-      <span id="tokenDisplay">Loading...</span>
+      <span>登录凭证</span>
+      <span id="tokenDisplay">加载中...</span>
     </div>
     <div class="bridge-row">
-      <span>Save state</span>
-      <span id="saveStateDisplay">Waiting</span>
+      <span>存档状态</span>
+      <span id="saveStateDisplay">等待加载</span>
     </div>
   </section>
 
   <section class="panel">
-    <h2>Coverage</h2>
-    <div class="subtitle" style="margin-top: 0;">This demo validates token loading, save/load, auto-save on background, and community sharing.</div>
+    <h2>验证范围</h2>
+    <div class="subtitle" style="margin-top: 0;">这个小游戏专门覆盖 token 获取、存档读取、自动保存和社区分享。</div>
   </section>
 
   <div class="actions">
-    <button class="btn btn-save" id="btnSave">Save Progress</button>
-    <button class="btn btn-share" id="btnShare">Share Result</button>
+    <button class="btn btn-save" id="btnSave">保存进度</button>
+    <button class="btn btn-share" id="btnShare">分享战绩</button>
   </div>
 </div>
 
@@ -244,7 +244,7 @@
 (function () {
   'use strict';
 
-  var GAME_ID = 'clicker_adventure';
+  var GAME_ID = 'pixel_adventure';
   var state = {
     gold: 0,
     level: 1,
@@ -252,7 +252,7 @@
     clickPower: 1,
     totalClicks: 0,
     token: '',
-    saveState: 'Waiting',
+    saveState: '等待加载',
   };
 
   var elGold = document.getElementById('goldDisplay');
@@ -291,7 +291,7 @@
     elClickPower.textContent = state.clickPower;
     elLevelProgressText.textContent = progress;
     elProgress.style.width = progress + '%';
-    elToken.textContent = state.token || 'Loading...';
+    elToken.textContent = state.token || '加载中...';
     elSaveState.textContent = state.saveState;
   }
 
@@ -303,12 +303,12 @@
       clickPower: state.clickPower,
       totalClicks: state.totalClicks,
     }).then(function () {
-      state.saveState = 'Saved';
+      state.saveState = '已保存';
       refreshUI();
     }).catch(function (error) {
-      state.saveState = 'Save failed';
+      state.saveState = '保存失败';
       refreshUI();
-      showToast('Save failed: ' + (error && error.message ? error.message : 'unknown error'));
+      showToast('保存失败：' + (error && error.message ? error.message : '未知错误'));
     });
   }
 
@@ -327,7 +327,7 @@
     }
 
     if (leveledUp) {
-      showToast('Level up! Stage ' + state.level);
+      showToast('升级成功，进入第 ' + state.level + ' 关');
       persistProgress();
     }
   }
@@ -340,17 +340,17 @@
         state.levelGold = data.levelGold || 0;
         state.clickPower = data.clickPower || 1;
         state.totalClicks = data.totalClicks || 0;
-        state.saveState = 'Loaded';
-        showToast('Save data loaded');
+        state.saveState = '已读取存档';
+        showToast('存档已加载');
       } else {
-        state.saveState = 'No save';
-        showToast('New run started');
+        state.saveState = '暂无存档';
+        showToast('新的冒险开始了');
       }
       refreshUI();
     }).catch(function (error) {
-      state.saveState = 'Load failed';
+      state.saveState = '读取失败';
       refreshUI();
-      showToast('Load failed: ' + (error && error.message ? error.message : 'unknown error'));
+      showToast('读取存档失败：' + (error && error.message ? error.message : '未知错误'));
     });
   }
 
@@ -359,14 +359,14 @@
       state.token = token || '';
       refreshUI();
     }).catch(function () {
-      state.token = 'Failed';
+      state.token = '获取失败';
       refreshUI();
     });
   }
 
   function shareToCommunity() {
-    var message = 'I reached stage ' + state.level + ' with ' + state.gold + ' gold. Come challenge me!';
-    window.GameBoxBridgeAPI.shareToCommunity('Clicker Adventure Result', message, null);
+    var message = '我在像素冒险里已经到达第 ' + state.level + ' 关，金币 ' + state.gold + '，来挑战我吧。';
+    window.GameBoxBridgeAPI.shareToCommunity('像素冒险战绩', message, null);
   }
 
   clickTarget.addEventListener('click', function (event) {
@@ -390,12 +390,12 @@
 
   btnSave.addEventListener('click', function () {
     persistProgress();
-    showToast('Saved manually');
+    showToast('已手动保存');
   });
 
   btnShare.addEventListener('click', function () {
     shareToCommunity();
-    showToast('Share requested');
+    showToast('已发起分享');
   });
 
   document.addEventListener('visibilitychange', function () {

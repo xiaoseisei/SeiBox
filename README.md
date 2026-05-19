@@ -103,10 +103,10 @@ mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl b
 
 ### H5 测试游戏启动
 
-- `点击冒险`：`/h5/clicker-game/index.html`
+- `像素冒险`：`/h5/clicker-game/index.html`
   - 主要覆盖 `getToken`、`loadProgress`、`saveProgress`、`shareToCommunity`
   - 适合验证启动后立刻进入点击、自动存档和分享闭环
-- `皮肤商店`：`/h5/shop-game/index.html`
+- `星际守望`：`/h5/shop-game/index.html`
   - 主要覆盖 `getToken`、`loadProgress`、`saveProgress`、`getInventory`、`createPurchaseOrder`、`pay`、`deliver`、`addToInventory`、`shareToCommunity`
   - 适合验证支付、发货、背包刷新和装备状态回收
 - 后端会把项目内 `h5-demos/` 映射成 `/h5/**`，因此这两个页面既可以从 Flutter WebView 启动，也可以直接用浏览器打开做独立调试

@@ -21,7 +21,7 @@ class LaunchFlowTest {
     private MockMvc mockMvc;
 
     @Test
-    void prepareLaunchForClickerGameAndRoundTripSave() throws Exception {
+    void prepareLaunchForPixelAdventureAndRoundTripSave() throws Exception {
         mockMvc.perform(post("/api/launcher/prepare")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -45,7 +45,7 @@ class LaunchFlowTest {
     }
 
     @Test
-    void prepareLaunchForShopGameUsesShopUrl() throws Exception {
+    void prepareLaunchForStarWatchUsesShopUrl() throws Exception {
         mockMvc.perform(post("/api/launcher/prepare")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -53,7 +53,7 @@ class LaunchFlowTest {
                         """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.launchUrl", containsString("/h5/shop-game/index.html")))
-            .andExpect(jsonPath("$.data.version").value("shop-1.0.0"));
+            .andExpect(jsonPath("$.data.version").value("star-1.0.0"));
     }
 
     @Test
