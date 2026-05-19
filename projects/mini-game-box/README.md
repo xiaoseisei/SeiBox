@@ -165,3 +165,8 @@ Content-Type: application/json
 - [`docs/mini-game-box-执行总计划.md`](./docs/mini-game-box-执行总计划.md)
 - [`docs/mini-game-box-mvp-design.md`](./docs/mini-game-box-mvp-design.md)
 - [`docs/游戏盒子-沙箱三端互通技术方案.md`](./docs/游戏盒子-沙箱三端互通技术方案.md)
+## Web 启动补充
+- `app/` 现在已经生成 `web/` 目录，Flutter Web 可以直接编译。
+- 游戏启动页在 Web 端会自动切换为 iframe 承载模式，H5 页面继续沿用 mock bridge，不需要原生 WebView。
+- Web 调试建议使用 `flutter run -d chrome`，移动端继续使用 `flutter run -d android`。
+- 已验证：`flutter analyze`、`flutter test`、`flutter build web --debug`。

@@ -120,3 +120,8 @@ mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl b
 - 给启动器补本地 H5 包缓存和增量更新
 - 给文件模块补本地目录和 MinIO 双实现
 - 给客户端补 Flutter 页面和 WebView/Bridge 集成
+## Web 启动补充
+- `projects/mini-game-box/app` 现在同时支持移动端和 Web 端启动游戏。
+- Web 端不再依赖原生 WebView，而是通过 `iframe` 直接承载 H5 页面，避免 `webview_flutter` 在浏览器平台缺少原生实现的问题。
+- 启动命令建议使用 `flutter run -d chrome`；如果只是验证构建链路，也可以使用 `flutter build web --debug`。
+- 已验证命令：`flutter analyze`、`flutter test`、`flutter build web --debug`。
