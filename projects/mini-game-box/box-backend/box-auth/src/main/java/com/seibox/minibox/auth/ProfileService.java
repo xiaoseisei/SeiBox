@@ -1,5 +1,6 @@
 package com.seibox.minibox.auth;
 
+import com.seibox.minibox.auth.UserProfileRepository.UserProfile;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -7,20 +8,24 @@ import org.springframework.stereotype.Service;
 public class ProfileService {
 
     private final AuthService authService;
+    private final UserProfileRepository userProfileRepository;
 
-    public ProfileService(AuthService authService) {
+    public ProfileService(AuthService authService, UserProfileRepository userProfileRepository) {
         this.authService = authService;
+        this.userProfileRepository = userProfileRepository;
     }
 
     public ProfileResponse loadMyProfile() {
         CurrentUserResponse user = authService.currentUser();
+        UserProfile profile = userProfileRepository.findByUsername(user.username());
+
         return new ProfileResponse(
-            user.userId(),
-            user.username(),
-            user.nickname(),
-            user.avatarUrl(),
-            "专注小游戏验证、支付闭环和 H5 启动链路，随时都能继续开一局。",
-            8600,
+            profile.id(),
+            profile.username(),
+            profile.nickname(),
+            profile.avatarUrl(),
+            profile.bio(),
+            profile.walletBalanceFen(),
             List.of(
                 new ProfileResponse.ProfileStat("games", "游戏数", "12"),
                 new ProfileResponse.ProfileStat("saves", "存档", "8"),

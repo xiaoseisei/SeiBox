@@ -1,6 +1,10 @@
 spring:
   application:
     name: mini-game-box-backend
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
   datasource:
     url: jdbc:postgresql://localhost:5432/minibox
     username: postgres

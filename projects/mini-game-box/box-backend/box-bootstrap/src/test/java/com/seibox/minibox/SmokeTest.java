@@ -1,10 +1,9 @@
 package com.seibox.minibox;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class SmokeTest {
+@MiniBoxSpringBootTest
+class SmokeTest extends EmbeddedPostgresTestSupport {
 
     @Test
     void contextLoads() {

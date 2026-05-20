@@ -8,6 +8,12 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Service
 public class LaunchService {
 
+    private final LaunchSessionRepository launchSessionRepository;
+
+    public LaunchService(LaunchSessionRepository launchSessionRepository) {
+        this.launchSessionRepository = launchSessionRepository;
+    }
+
     public LaunchPrepareResponse prepare(LaunchRequest request, String baseUrl) {
         boolean shopGame = request.gameId() != null && request.gameId() == 2L;
         String launchPath = shopGame
@@ -31,7 +37,7 @@ public class LaunchService {
             .build()
             .toUriString();
 
-        return new LaunchPrepareResponse(
+        LaunchPrepareResponse response = new LaunchPrepareResponse(
             request.gameId(),
             UUID.randomUUID().toString(),
             shellUrl,
@@ -51,6 +57,9 @@ public class LaunchService {
                 null
             )
         );
+
+        launchSessionRepository.save(response);
+        return response;
     }
 
     private Long resolveGameId(Long gameId) {
