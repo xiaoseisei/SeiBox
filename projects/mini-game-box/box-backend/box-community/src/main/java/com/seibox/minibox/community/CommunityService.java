@@ -1,178 +1,204 @@
 package com.seibox.minibox.community;
 
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CommunityService {
 
-    private final Map<Long, CommunityPostRecord> posts = new LinkedHashMap<>();
-    private final AtomicLong commentSequence = new AtomicLong(203);
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    public CommunityService() {
-        seedPosts();
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+
+    public CommunityService(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = new NamedParameterJdbcTemplate(jdbcTemplate);
     }
 
     public CommunityFeedResponse feed() {
-        return new CommunityFeedResponse(
-            posts.values().stream().map(CommunityPostRecord::toSummary).toList()
+        List<CommunityPostSummary> posts = jdbcTemplate.query(
+            """
+                select
+                    p.id,
+                    u.nickname as author_name,
+                    u.avatar_url,
+                    p.content,
+                    p.cover_url,
+                    p.game_id,
+                    coalesce(g.name, '') as game_name,
+                    p.like_count,
+                    p.created_at
+                from mini_community_post p
+                join mini_user u on u.id = p.user_id
+                left join mini_game g on g.id = p.game_id
+                order by p.created_at desc, p.id desc
+                """,
+            (rs, rowNum) -> toSummary(rs.getLong("id"))
         );
+        return new CommunityFeedResponse(posts);
     }
 
     public CommunityPostDetail detail(Long postId) {
-        return getPost(postId).toDetail();
+        getPostRow(postId);
+        return loadDetail(postId);
     }
 
-    public CommunityPostDetail addComment(Long postId, CreateCommentRequest request) {
-        CommunityPostRecord post = getPost(postId);
-        CommunityComment comment = new CommunityComment(
-            commentSequence.incrementAndGet(),
-            request.authorName(),
-            request.content(),
-            "2026-05-18 20:30"
+    @Transactional
+    public CommunityPostDetail addComment(Long userId, Long postId, CreateCommentRequest request) {
+        PostRow post = getPostRow(postId);
+
+        jdbcTemplate.update(
+            """
+                insert into mini_community_comment (post_id, user_id, content, created_at)
+                values (:postId, :userId, :content, now())
+                """,
+            new MapSqlParameterSource()
+                .addValue("postId", postId)
+                .addValue("userId", userId)
+                .addValue("content", request.content())
         );
-        post.comments.add(comment);
-        return post.toDetail();
+
+        Integer commentCount = jdbcTemplate.queryForObject(
+            "select count(*) from mini_community_comment where post_id = :postId",
+            new MapSqlParameterSource("postId", postId),
+            Integer.class
+        );
+        return loadDetail(postId, commentCount == null ? post.commentCount + 1 : commentCount);
     }
 
-    private CommunityPostRecord getPost(Long postId) {
-        CommunityPostRecord post = posts.get(postId);
-        if (post == null) {
+    private CommunityPostSummary toSummary(Long postId) {
+        PostRow post = getPostRow(postId);
+        return new CommunityPostSummary(
+            post.id,
+            post.authorName,
+            post.avatarUrl,
+            post.content,
+            post.imageUrls,
+            post.tags,
+            post.gameId,
+            post.gameName,
+            post.likeCount,
+            post.commentCount,
+            post.createdAt
+        );
+    }
+
+    private CommunityPostDetail loadDetail(Long postId) {
+        return loadDetail(postId, null);
+    }
+
+    private CommunityPostDetail loadDetail(Long postId, Integer overrideCommentCount) {
+        PostRow post = getPostRow(postId);
+        List<CommunityComment> comments = jdbcTemplate.query(
+            """
+                select c.id, u.nickname as author_name, c.content, c.created_at
+                from mini_community_comment c
+                join mini_user u on u.id = c.user_id
+                where c.post_id = :postId
+                order by c.created_at asc, c.id asc
+                """,
+            new MapSqlParameterSource("postId", postId),
+            (rs, rowNum) -> new CommunityComment(
+                rs.getLong("id"),
+                rs.getString("author_name"),
+                rs.getString("content"),
+                TIME_FORMATTER.format(rs.getObject("created_at", OffsetDateTime.class))
+            )
+        );
+        return new CommunityPostDetail(
+            post.id,
+            post.authorName,
+            post.avatarUrl,
+            post.content,
+            post.imageUrls,
+            post.tags,
+            post.gameId,
+            post.gameName,
+            post.likeCount,
+            overrideCommentCount != null ? overrideCommentCount : comments.size(),
+            post.createdAt,
+            comments
+        );
+    }
+
+    private PostRow getPostRow(Long postId) {
+        List<PostRow> rows = jdbcTemplate.query(
+            """
+                select
+                    p.id,
+                    u.nickname as author_name,
+                    u.avatar_url,
+                    p.content,
+                    p.game_id,
+                    coalesce(g.name, '') as game_name,
+                    p.like_count,
+                    p.created_at,
+                    coalesce(to_char(p.created_at, 'YYYY-MM-DD HH24:MI'), '') as created_text
+                from mini_community_post p
+                join mini_user u on u.id = p.user_id
+                left join mini_game g on g.id = p.game_id
+                where p.id = :postId
+                """,
+            new MapSqlParameterSource("postId", postId),
+            (rs, rowNum) -> new PostRow(
+                rs.getLong("id"),
+                rs.getString("author_name"),
+                rs.getString("avatar_url"),
+                rs.getString("content"),
+                loadList("mini_community_post_image", "post_id", postId, "image_url"),
+                loadList("mini_community_post_tag", "post_id", postId, "tag"),
+                rs.getObject("game_id", Long.class),
+                rs.getString("game_name"),
+                rs.getInt("like_count"),
+                countComments(postId),
+                rs.getString("created_text")
+            )
+        );
+        if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "post not found");
         }
-        return post;
+        return rows.get(0);
     }
 
-    private void seedPosts() {
-        register(new CommunityPostRecord(
-            1L,
-            "Ming",
-            "/static/avatars/community-1.png",
-            "今天把像素冒险通关了，最后一关手感很好，很适合碎片时间来一局。",
-            List.of("/static/community/pixel-1.png"),
-            List.of("像素", "休闲", "像素冒险"),
-            1L,
-            "像素冒险",
-            128,
-            new ArrayList<>(List.of(
-                new CommunityComment(201L, "A Ran", "我也在刷这款，手感很顺。", "2026-05-18 09:10"),
-                new CommunityComment(202L, "Mo Bai", "午休来一局正合适。", "2026-05-18 10:05")
-            )),
-            "2026-05-18 08:45"
-        ));
-
-        register(new CommunityPostRecord(
-            2L,
-            "Box Girl",
-            "/static/avatars/community-2.png",
-            "星际守望的支付和背包链路已经能跑通，适合做闭环验证。",
-            List.of("/static/community/event-1.png", "/static/community/event-2.png"),
-            List.of("社区活动", "内购"),
-            2L,
-            "星际守望",
-            76,
-            new ArrayList<>(List.of(
-                new CommunityComment(203L, "Guest123", "这个流程看起来很完整。", "2026-05-18 11:20")
-            )),
-            "2026-05-18 11:00"
-        ));
-
-        register(new CommunityPostRecord(
-            3L,
-            "Zhou",
-            "/static/avatars/community-3.png",
-            "谁想一起去研究隐藏关卡？我刚发现了一个秘密入口。",
-            List.of(),
-            List.of("攻略交流", "游戏讨论"),
-            2L,
-            "星际守望",
-            54,
-            new ArrayList<>(List.of()),
-            "2026-05-18 12:18"
-        ));
+    private int countComments(Long postId) {
+        Integer count = jdbcTemplate.queryForObject(
+            "select count(*) from mini_community_comment where post_id = :postId",
+            new MapSqlParameterSource("postId", postId),
+            Integer.class
+        );
+        return count == null ? 0 : count;
     }
 
-    private void register(CommunityPostRecord post) {
-        posts.put(post.id, post);
+    private List<String> loadList(String tableName, String fkColumn, Long fkValue, String valueColumn) {
+        return new ArrayList<>(
+            jdbcTemplate.queryForList(
+                "select " + valueColumn + " from " + tableName + " where " + fkColumn + " = :fkValue order by sort_order asc, id asc",
+                new MapSqlParameterSource("fkValue", fkValue),
+                String.class
+            )
+        );
     }
 
-    private static final class CommunityPostRecord {
-
-        private final Long id;
-        private final String authorName;
-        private final String avatarUrl;
-        private final String content;
-        private final List<String> imageUrls;
-        private final List<String> tags;
-        private final Long gameId;
-        private final String gameName;
-        private final int likeCount;
-        private final List<CommunityComment> comments;
-        private final String createdAt;
-
-        private CommunityPostRecord(
-            Long id,
-            String authorName,
-            String avatarUrl,
-            String content,
-            List<String> imageUrls,
-            List<String> tags,
-            Long gameId,
-            String gameName,
-            int likeCount,
-            List<CommunityComment> comments,
-            String createdAt
-        ) {
-            this.id = id;
-            this.authorName = authorName;
-            this.avatarUrl = avatarUrl;
-            this.content = content;
-            this.imageUrls = List.copyOf(imageUrls);
-            this.tags = List.copyOf(tags);
-            this.gameId = gameId;
-            this.gameName = gameName;
-            this.likeCount = likeCount;
-            this.comments = comments;
-            this.createdAt = createdAt;
-        }
-
-        private CommunityPostSummary toSummary() {
-            return new CommunityPostSummary(
-                id,
-                authorName,
-                avatarUrl,
-                content,
-                imageUrls,
-                tags,
-                gameId,
-                gameName,
-                likeCount,
-                comments.size(),
-                createdAt
-            );
-        }
-
-        private CommunityPostDetail toDetail() {
-            return new CommunityPostDetail(
-                id,
-                authorName,
-                avatarUrl,
-                content,
-                imageUrls,
-                tags,
-                gameId,
-                gameName,
-                likeCount,
-                comments.size(),
-                createdAt,
-                List.copyOf(comments)
-            );
-        }
+    private record PostRow(
+        Long id,
+        String authorName,
+        String avatarUrl,
+        String content,
+        List<String> imageUrls,
+        List<String> tags,
+        Long gameId,
+        String gameName,
+        int likeCount,
+        int commentCount,
+        String createdAt
+    ) {
     }
 }

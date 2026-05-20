@@ -12,15 +12,16 @@ public class LaunchSessionRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void save(LaunchPrepareResponse response) {
+    public void save(Long userId, LaunchPrepareResponse response) {
         jdbcTemplate.update("""
             insert into mini_launch_session
                 (session_id, user_id, game_id, launch_url, shell_url, manifest_url,
                  entry_mode, startup_mode, cache_policy, main_package_version,
                  main_package_hash, resource_json, preload_assets_json)
-            values (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
             """,
             response.sessionId(),
+            userId,
             response.gameId(),
             response.launchUrl(),
             response.shellUrl(),

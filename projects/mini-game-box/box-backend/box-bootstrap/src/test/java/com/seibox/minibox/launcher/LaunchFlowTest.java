@@ -21,9 +21,29 @@ class LaunchFlowTest extends EmbeddedPostgresTestSupport {
     @Autowired
     private MockMvc mockMvc;
 
+    private String loginAndGetToken() throws Exception {
+        String response = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"username":"demo","password":"123456"}
+                        """))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+        int tokenKeyIndex = response.indexOf("\"token\":\"");
+        int tokenStart = tokenKeyIndex + 9;
+        int tokenEnd = response.indexOf('"', tokenStart);
+        return response.substring(tokenStart, tokenEnd);
+    }
+
     @Test
     void prepareLaunchForPixelAdventureAndRoundTripSave() throws Exception {
+        String token = loginAndGetToken();
+
         mockMvc.perform(post("/api/launcher/prepare")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"gameId":1}
@@ -34,20 +54,25 @@ class LaunchFlowTest extends EmbeddedPostgresTestSupport {
             .andExpect(jsonPath("$.data.startupMode").value("remote"));
 
         mockMvc.perform(post("/api/saves/1")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"saveVersion":1,"deviceId":"android-emulator","payload":"{\\"level\\":3,\\"coins\\":100}"}
                         """))
             .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/saves/1"))
+        mockMvc.perform(get("/api/saves/1")
+                .header("Authorization", "Bearer " + token))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.payload").value("{\"level\":3,\"coins\":100}"));
     }
 
     @Test
     void prepareLaunchForStarWatchUsesShopUrl() throws Exception {
+        String token = loginAndGetToken();
+
         mockMvc.perform(post("/api/launcher/prepare")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"gameId":2}
@@ -62,7 +87,10 @@ class LaunchFlowTest extends EmbeddedPostgresTestSupport {
 
     @Test
     void rejectsStaleSaveVersion() throws Exception {
+        String token = loginAndGetToken();
+
         mockMvc.perform(post("/api/saves/2")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"saveVersion":2,"deviceId":"device-a","payload":"{\\"level\\":5}"}
@@ -70,11 +98,32 @@ class LaunchFlowTest extends EmbeddedPostgresTestSupport {
             .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/saves/2")
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"saveVersion":1,"deviceId":"device-b","payload":"{\\"level\\":3}"}
                         """))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.error.code").value("SAVE_VERSION_CONFLICT"));
+    }
+
+    @Test
+    void launchAndSaveEndpointsRequireBearerToken() throws Exception {
+        mockMvc.perform(post("/api/launcher/prepare")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"gameId":1}
+                        """))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/saves/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"saveVersion":1,"deviceId":"android-emulator","payload":"{\\"level\\":3}"}
+                        """))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/saves/1"))
+            .andExpect(status().isUnauthorized());
     }
 }

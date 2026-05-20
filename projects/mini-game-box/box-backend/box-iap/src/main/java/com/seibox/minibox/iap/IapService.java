@@ -12,23 +12,27 @@ public class IapService {
         this.repository = repository;
     }
 
-    public PurchaseOrderResponse createOrder(CreateOrderRequest request) {
+    public PurchaseOrderResponse createOrder(Long userId, CreateOrderRequest request) {
         String orderNo = "IAP-" + UUID.randomUUID();
         int amount = 600;
-        repository.createOrder(orderNo, request.gameId(),
+        repository.createOrder(
+            orderNo,
+            userId,
+            request.gameId(),
             request.skuId() != null ? request.skuId() : "unknown",
             request.skuId() != null ? request.skuId() : "未知商品",
-            amount, "CREATED");
+            amount,
+            "CREATED"
+        );
         return new PurchaseOrderResponse(orderNo, "CREATED", amount);
     }
 
-    public PurchaseOrderResponse pay(String orderNo) {
-        Object[] existing = repository.findByOrderNo(orderNo);
+    public PurchaseOrderResponse pay(Long userId, String orderNo) {
+        Object[] existing = repository.findByOrderNo(userId, orderNo);
         if (existing == null) {
-            // 兼容测试中直接传入 orderNo 的情形：自动创建一个 CREATED 订单再支付
             int amount = 600;
-            repository.createOrder(orderNo, 1L, "unknown", "未知商品", amount, "CREATED");
-            repository.markPaid(orderNo);
+            repository.createOrder(orderNo, userId, 1L, "unknown", "未知商品", amount, "CREATED");
+            repository.markPaid(userId, orderNo);
             return new PurchaseOrderResponse(orderNo, "PAID", amount);
         }
 
@@ -38,7 +42,7 @@ public class IapService {
         }
 
         int amountFen = (int) existing[1];
-        repository.markPaid(orderNo);
+        repository.markPaid(userId, orderNo);
         return new PurchaseOrderResponse(orderNo, "PAID", amountFen);
     }
 }

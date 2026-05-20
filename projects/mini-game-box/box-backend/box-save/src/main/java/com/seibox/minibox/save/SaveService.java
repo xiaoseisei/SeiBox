@@ -11,23 +11,23 @@ public class SaveService {
         this.repository = repository;
     }
 
-    public SavePayloadResponse save(Long gameId, SavePayloadRequest request) {
-        Integer currentVersion = repository.maxSaveVersion(gameId);
+    public SavePayloadResponse save(Long userId, Long gameId, SavePayloadRequest request) {
+        Integer currentVersion = repository.maxSaveVersion(userId, gameId);
         if (currentVersion != null && request.saveVersion() < currentVersion) {
             SavePayloadResponse current = new SavePayloadResponse(gameId, currentVersion,
-                repository.findPayloadByGameId(gameId));
+                repository.findPayloadByGameId(userId, gameId));
             throw new SaveConflictException(current);
         }
 
-        repository.save(gameId, request.saveVersion(), request.deviceId(),
+        repository.save(userId, gameId, request.saveVersion(), request.deviceId(),
             request.payload(), currentVersion == null ? "NONE" : "OVERRIDE");
         return new SavePayloadResponse(gameId, request.saveVersion(), request.payload());
     }
 
-    public SavePayloadResponse load(Long gameId) {
-        String payload = repository.findPayloadByGameId(gameId);
+    public SavePayloadResponse load(Long userId, Long gameId) {
+        String payload = repository.findPayloadByGameId(userId, gameId);
         if (payload == null) return null;
-        Integer version = repository.maxSaveVersion(gameId);
+        Integer version = repository.maxSaveVersion(userId, gameId);
         return new SavePayloadResponse(gameId, version, payload);
     }
 }

@@ -1,5 +1,6 @@
 package com.seibox.minibox.launcher;
 
+import com.seibox.minibox.common.CurrentUserContext;
 import com.seibox.minibox.common.ApiResponse;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,6 +23,6 @@ public class LaunchController {
         String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
             .build()
             .toUriString();
-        return ApiResponse.ok(launchService.prepare(request, baseUrl));
+        return ApiResponse.ok(launchService.prepare(CurrentUserContext.getUserId(), request, baseUrl));
     }
 }

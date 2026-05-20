@@ -1,5 +1,6 @@
 package com.seibox.minibox.auth;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -19,6 +20,23 @@ class AuthControllerTest extends EmbeddedPostgresTestSupport {
     @Autowired
     private MockMvc mockMvc;
 
+    private String loginAndGetToken() throws Exception {
+        String response = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"username":"demo","password":"123456"}
+                        """))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+        int tokenKeyIndex = response.indexOf("\"token\":\"");
+        int tokenStart = tokenKeyIndex + 9;
+        int tokenEnd = response.indexOf('"', tokenStart);
+        return response.substring(tokenStart, tokenEnd);
+    }
+
     @Test
     void loginReturnsToken() throws Exception {
         mockMvc.perform(post("/api/auth/login")
@@ -31,8 +49,17 @@ class AuthControllerTest extends EmbeddedPostgresTestSupport {
     }
 
     @Test
+    void meRequiresBearerToken() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void meReturnsCurrentUser() throws Exception {
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/auth/me"))
+        String token = loginAndGetToken();
+
+        mockMvc.perform(get("/api/auth/me")
+                .header("Authorization", "Bearer " + token))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.nickname").value("SeiBox Player"));
     }

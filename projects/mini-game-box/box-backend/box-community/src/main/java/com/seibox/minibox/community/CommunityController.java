@@ -1,6 +1,7 @@
 package com.seibox.minibox.community;
 
 import com.seibox.minibox.common.ApiResponse;
+import com.seibox.minibox.common.CurrentUserContext;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +34,6 @@ public class CommunityController {
         @PathVariable Long postId,
         @RequestBody CreateCommentRequest request
     ) {
-        return ApiResponse.ok(communityService.addComment(postId, request));
+        return ApiResponse.ok(communityService.addComment(CurrentUserContext.getUserId(), postId, request));
     }
 }

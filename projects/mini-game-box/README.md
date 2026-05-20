@@ -1,194 +1,126 @@
 # Mini Game Box 项目说明
 
-## 最近更新
+## 当前目标
 
-- 启动器已经切到“壳页先行”模式，`/api/launcher/prepare` 现在返回 `shellUrl` 和 `manifestUrl`
-- Flutter 启动页会先展示壳页会话、主包版本和预热资源，再进入 WebView
-- H5 示例页会先拉 manifest，再开放点击、支付和背包闭环
-- `box-file` 新增了 manifest、版本和资源出口，后续本地缓存可直接挂在这个模块上
+Mini Game Box 的主线任务是把“发现游戏 -> 查看详情 -> 启动游戏 -> 打开 H5 -> 继续存档 / 内购 / 社区互动”这条链路跑通，并把后端从 demo 内存实现逐步迁移到 PostgreSQL + Flyway 持久化。
 
-Mini Game Box 是一个以 `Flutter + Spring Boot` 为核心的单机优先游戏盒子项目。当前目标不是先做大而全的平台，而是先把「看见游戏 - 进入详情 - 准备启动 - 打开 H5 - 继续存档/内购」这条链路跑顺，再逐步补齐账号、云存档、支付和社区闭环。
+## 项目结构
+
+- `app/`：Flutter 客户端
+- `box-backend/`：Spring Boot Maven 多模块后端
+- `h5-demos/`：H5 测试游戏和桥接脚手架
+- `docs/`：设计、执行计划和阶段记录
+
+### 后端模块
+
+- `box-bootstrap`：统一启动入口
+- `box-common`：通用返回体、异常和基础能力
+- `box-auth`：登录、当前用户、个人资料
+- `box-game`：首页推荐、游戏详情
+- `box-launcher`：启动准备、资源信息
+- `box-save`：存档读写和冲突处理
+- `box-iap`：内购订单、支付结果、钱包流水
+- `box-community`：帖子、评论、点赞、标签
+- `box-file`：H5 资源、manifest 和静态文件出口
+- `box-admin`：管理能力预留
 
 ## 当前状态
 
-- Flutter 客户端已经具备四个主 Tab：`首页`、`社区`、`游戏库`、`我的`
-- 首页、游戏详情页、启动页、`WebView` 承载页和 `MiniBoxBridge` 已经接通
-- 两个自制 H5 测试游戏已接入：`像素冒险` 负责存档/分享，`星际守望` 负责支付/背包/发货
-- 后端会把项目内 `h5-demos/` 目录映射成 `/h5/**`，方便直接启动这两个测试游戏
-- 这两个 H5 测试游戏目前已经补成“可直接启动”的稳定版，浏览器下会自动走 mock bridge，Flutter WebView 下会走 `MiniBoxBridge`
-- 详情页已经补成「封面 + 评分 + 标签 + 启动入口 + 启动链路 + 最近游玩 + 同类推荐」的组合页
-- 启动页已经能展示会话信息、资源信息和 WebView 入口
-- 个人页已经支持登录态可见、退出登录、重新登录、401 失效恢复提示，并补充了头像、用户 ID 和账号基础信息展示
-- 存档冲突提示页、支付结果页、Bridge 回调链路和社区评论发送入口已经存在
-- 当前执行总计划在 [`docs/mini-game-box-执行总计划.md`](./docs/mini-game-box-执行总计划.md)
+### 已完成
 
-## 架构说明
+- Flutter 客户端主链路可运行
+- H5 测试游戏已接入
+- 启动页、详情页、个人页和社区页已可展示
+- Web 启动链路已支持浏览器调试
+- PostgreSQL + Flyway 已接入，数据库迁移当前为 `V1` 到 `V6`
+- `auth/profile`、`launcher`、`save`、`iap`、`community` 已从内存/硬编码迁到数据库第一阶段
+- 统一 Bearer JWT 鉴权链路已接通
 
-### 1. 客户端结构
+### 进行中
 
-`app/` 目录是 Flutter 客户端，核心分层如下：
+- 后端从内存 demo 迁移到数据库
+- 当前第一阶段正在收尾，下一段聚焦钱包账本、文件对象与认证增强
 
-- `lib/app.dart`：应用入口，负责挂载主题和 `AppShell`
-- `lib/features/shell/`：底部导航壳，管理四个主 Tab
-- `lib/features/home/`：首页与游戏详情页
-- `lib/features/launcher/`：启动准备页与支付结果页
-- `lib/features/webview/`：H5 承载页和 `MiniBoxBridge` 适配层
-- `lib/features/library/`：游戏库、最近游玩入口
-- `lib/features/profile/`：个人页、登录态和账号信息
-- `lib/features/community/`：社区信息流与帖子详情
-- `lib/core/repository/`：数据仓库抽象、远程实现、Demo 回退和混合模式
-- `lib/core/network/`：`ApiClient` 封装，负责 token 注入和 401 失效处理
-- `lib/core/models/`：客户端数据模型，包括游戏、启动、存档、支付、账号等结构
+### 待迁移
 
-### 2. 后端结构
+- `mini_wallet_ledger` 钱包账本
+- `mini_file_object` 文件对象
+- JWT 刷新、失效与密钥治理
 
-`box-backend/` 采用 Maven 多模块单体结构，按业务边界拆分：
+## 数据迁移原则
 
-- `box-bootstrap`：启动模块，聚合所有业务
-- `box-common`：通用返回体、异常、幂等等基础能力
-- `box-auth`：登录、当前用户、个人资料
-- `box-game`：首页分区、游戏详情
-- `box-launcher`：启动会话、资源元数据
-- `box-save`：存档读写、版本控制、冲突处理
-- `box-iap`：SKU、订单、支付、钱包、消费记录
-- `box-community`：帖子、评论、点赞、热度
-- `box-file`：文件上传和存储抽象
-- `box-admin`：管理后台能力预留
+1. 不做 `trading-system` 的一比一搬运，按小游戏盒子的业务域重构
+2. 统一使用 PostgreSQL
+3. 统一使用 Flyway 管理迁移
+4. 核心业务表统一使用 `mini_` 前缀
+5. 先保留现有 API 形状，再替换内部存储实现
 
-### 3. 核心数据流
+## 使用说明
 
-1. 首页请求 `/api/games/home`，拿到分区与推荐卡片
-2. 用户从首页进入游戏详情页，请求 `/api/games/{id}`
-3. 详情页读取最近游玩和首页同类推荐，构成更完整的游戏信息面板
-4. 点击启动后，启动页请求 `/api/launcher/prepare`
-5. 启动页拿到 `launchUrl`、`sessionId` 和资源元数据后，打开 `WebView`
-6. `WebView` 注入 `MiniBoxBridge`
-7. H5 游戏通过 Bridge 继续调用登录态、存档、内购、发货和社区相关接口
-8. 存档和支付的最终结果再回流到 Flutter 的独立结果页和记录页
-
-## 用法说明
-
-### 1. 环境配置
-
-- 后端默认地址：`http://10.0.2.2:8080`
-- Flutter 客户端会从 `MINIBOX_API_BASE_URL` 读取后端地址
-- `MINIBOX_PREFER_REMOTE=true` 时优先使用远程数据，失败后回退到 Demo 仓库
-
-示例：
+### 启动后端
 
 ```powershell
-$env:MINIBOX_API_BASE_URL="http://10.0.2.2:8080"
-$env:MINIBOX_PREFER_REMOTE="true"
+mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl box-bootstrap -am spring-boot:run
 ```
 
-### 2. 启动后端
-
-在 `box-backend/` 下执行：
+### 运行测试
 
 ```powershell
-mvn test
-mvn -pl box-bootstrap -am spring-boot:run
+mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl box-bootstrap -am test
 ```
 
-如果你只想先看接口和页面链路，确保 `box-bootstrap` 在 `8080` 端口可用即可。
+### 数据库约定
 
-### 2.1 启动两个 H5 测试游戏
+- PostgreSQL 地址：`jdbc:postgresql://localhost:5432/minibox`
+- Flyway 目录：`box-bootstrap/src/main/resources/db/migration`
+- 已执行过的 Flyway 历史版本不能直接修改，新增修复一律通过新 migration 完成
 
-在后端服务可用后，直接打开下面两个地址即可：
+### H5 调试
 
-- `像素冒险`：`http://127.0.0.1:8080/h5/clicker-game/index.html`
-- `星际守望`：`http://127.0.0.1:8080/h5/shop-game/index.html`
+- 浏览器调试时直接打开 `h5-demos/detail-preview/index.html`
+- Flutter Web 会走 iframe 方式承载 H5
 
-这两个页面会自动加载 `projects/mini-game-box/h5-demos/shared/game-box-bridge.js`，浏览器环境下会使用 mock bridge，自测时可以直接完成存档、分享、支付、发货和背包刷新验证。
+## 后续优化
 
-### 3. 启动 Flutter 客户端
+- `box-iap` 补齐钱包账本落库
+- `box-file` 补齐文件对象落库
+- `box-auth` 补齐刷新令牌、过期策略和密钥管理
 
-在 `app/` 下执行：
+## 执行计划
+
+- 当前总计划见 `docs/mini-game-box-执行总计划.md`
+- 迁移计划见 `docs/2026-05-19-trading-system-to-mini-game-box-migration-plan.md`
+
+## Mini Game Box 阶段说明
+
+### 当前已完成
+
+- `auth/profile` 已完成数据库化，`/api/profile/me` 由 PostgreSQL 聚合数据驱动。
+- `ProfileQueryRepository` 已负责统计值、最近启动记录和最近订单查询。
+- `V5__seed_profile_demo_history.sql` 已补齐资料页演示数据。
+- `ProfileControllerTest` 已通过，确认 embedded Postgres + Flyway + 资料页链路可正常启动。
+- `JwtService` 已改为 JJWT 真实签发与验签。
+- `AuthWebMvcConfig` 已统一保护需要登录的接口。
+- `CommunityService` 已从数据库读取帖子、标签、图片和评论，评论新增也已按当前用户落库。
+- `V6__seed_community_demo_data.sql` 已承接社区演示数据与结构增强，修复了历史迁移误改带来的 Flyway 风险。
+
+### 当前数据流
+
+1. 客户端调用 `POST /api/auth/login`，使用数据库中的 demo 用户换取 Bearer JWT。
+2. 受保护请求统一由 `AuthWebMvcConfig` 验签，并写入 `CurrentUserContext`。
+3. `AuthService` / `ProfileService` / `LaunchService` / `SaveService` / `IapService` / `CommunityService` 按用户维度访问数据库。
+4. `ProfileQueryRepository` 汇总 `mini_launch_session`、`mini_save_snapshot`、`mini_purchase_order`。
+5. 返回兼容 Flutter 的 DTO，保持现有前端接口形状不变。
+
+### 启动方式
 
 ```powershell
-flutter pub get
-flutter run -d windows
+mvn -f E:\claude\project\SeiBox\projects\mini-game-box\box-backend\pom.xml -pl box-bootstrap -am spring-boot:run
 ```
 
-如果是 Android 调试，可以使用：
+### 后续优化
 
-```powershell
-flutter run -d android
-```
-
-### 4. 常用 API 示例
-
-```http
-GET /api/games/home
-GET /api/games/1
-POST /api/launcher/prepare
-Content-Type: application/json
-
-{"gameId":1}
-
-GET /api/profile/me
-GET /api/iap/orders
-GET /api/saves/1
-POST /api/saves/1
-Content-Type: application/json
-
-{"saveVersion":1,"deviceId":"android-emulator","payload":"{\"level\":3}"}
-```
-
-### 5. 当前页面入口
-
-- 首页：看游戏分区、卡片和详情入口
-- 游戏详情页：看介绍、最近游玩、同类推荐和启动链路
-- 启动页：看会话、资源和 WebView 入口
-- 游戏库：看最近游玩并继续进入详情
-- 我的：看登录态、余额、订单和账号信息
-- `h5-demos/clicker-game/index.html`：像素冒险测试页
-- `h5-demos/shop-game/index.html`：星际守望测试页
-
-## 后续优化项
-
-### 1. 待重构模块
-
-- `profile` 与 `auth` 的状态联动还可以继续收敛
-- `game_detail_screen.dart` 未来可以再拆成更独立的组件
-- `launcher_screen.dart` 的远程启动与本地缓存启动还可以继续抽象
-- `save` 和 `iap` 的历史、回看和恢复动作还需要补成完整列表页
-
-### 2. 性能瓶颈
-
-- 首页和详情页都依赖远程推荐与个人数据时，首屏会受到接口响应影响
-- `WebView` 启动仍然是远程 H5，网络波动会直接影响启动体验
-- 当前第一阶段还没有本地 H5 包缓存，重复启动时的性能还有提升空间
-
-### 3. 已知限制
-
-- 第一期优先保证 Android 和桌面演示，暂时不把 iOS 真机验证作为目标
-- 当前启动链路以远程 H5 为主，本地包缓存仍在后续阶段
-- `save` 和 `iap` 已经有闭环基础，但历史记录、回看和恢复动作还没有完全产品化
-- 本机终端环境当前没有直接暴露 Flutter SDK，因此我这次没法在这里完整跑 `flutter analyze` / `flutter test`
-
-## 相关文档
-
-- [`docs/mini-game-box-执行总计划.md`](./docs/mini-game-box-执行总计划.md)
-- [`docs/mini-game-box-mvp-design.md`](./docs/mini-game-box-mvp-design.md)
-- [`docs/游戏盒子-沙箱三端互通技术方案.md`](./docs/游戏盒子-沙箱三端互通技术方案.md)
-## Web 启动补充
-- `app/` 现在已经生成 `web/` 目录，Flutter Web 可以直接编译。
-- 游戏启动页在 Web 端会自动切换为 iframe 承载模式，H5 页面继续沿用 mock bridge，不需要原生 WebView。
-- Web 调试建议使用 `flutter run -d chrome`，移动端继续使用 `flutter run -d android`。
-- 已验证：`flutter analyze`、`flutter test`、`flutter build web --debug`。
-- Web 模式默认资源基址是 `http://127.0.0.1:8080`，这样启动会话拿到的 `launchUrl` 能直接指向本地后端的 H5 页面。
-## 实机调试补充
-
-这次 `127.0.0.1` 拒绝连接的根因，通常是把地址指到了手机自己，而不是电脑上的后端。
-
-- 模拟器默认用 `http://10.0.2.2:8080`
-- 真机如果已经执行 `adb reverse tcp:8080 tcp:8080`，可以用 `http://127.0.0.1:8080`
-- 真机如果没有做 `adb reverse`，就必须改成电脑局域网 IP
-- 启动器页面已经展示当前后端地址，便于在进 WebView 前确认实际连线目标
-
-推荐的验证动作：
-
-1. 打开启动器，先确认当前后端地址
-2. 再确认后端 `8080` 是否真的启动
-3. 如果是实机，优先判断你走的是 `adb reverse` 还是局域网直连
+- `iap` 补齐 `mini_wallet_ledger`。
+- `file` 补齐 `mini_file_object`。
+- `auth` 从当前 demo JWT 继续走向更完整认证体系。
+- 继续打通 Flutter 端 Web 启动与资料页联调。

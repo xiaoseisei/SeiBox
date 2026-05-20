@@ -1,6 +1,7 @@
 package com.seibox.minibox.auth;
 
 import com.seibox.minibox.auth.UserProfileRepository.UserProfile;
+import com.seibox.minibox.common.CurrentUserContext;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -37,9 +38,14 @@ public class AuthService {
     }
 
     public CurrentUserResponse currentUser() {
-        UserProfile user = userProfileRepository.findByUsername("demo");
+        Long currentUserId = CurrentUserContext.getUserId();
+        if (currentUserId == null) {
+            throw new IllegalStateException("current user missing");
+        }
+
+        UserProfile user = userProfileRepository.findById(currentUserId);
         if (user == null) {
-            throw new IllegalStateException("default demo user not found");
+            throw new IllegalStateException("current user not found");
         }
         return new CurrentUserResponse(
             user.id(),

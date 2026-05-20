@@ -1,6 +1,7 @@
 package com.seibox.minibox.save;
 
 import com.seibox.minibox.common.ApiResponse;
+import com.seibox.minibox.common.CurrentUserContext;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class SaveController {
     @PostMapping("/{gameId}")
     public ResponseEntity<?> save(@PathVariable Long gameId, @RequestBody SavePayloadRequest request) {
         try {
-            return ResponseEntity.ok(ApiResponse.ok(saveService.save(gameId, request)));
+            return ResponseEntity.ok(ApiResponse.ok(saveService.save(CurrentUserContext.getUserId(), gameId, request)));
         } catch (SaveConflictException ex) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                 "error", Map.of(
@@ -38,6 +39,6 @@ public class SaveController {
 
     @GetMapping("/{gameId}")
     public ApiResponse<SavePayloadResponse> load(@PathVariable Long gameId) {
-        return ApiResponse.ok(saveService.load(gameId));
+        return ApiResponse.ok(saveService.load(CurrentUserContext.getUserId(), gameId));
     }
 }

@@ -11,7 +11,7 @@ class RemoteAuthRepository implements AuthRepository {
   Future<AuthSession> loginDemo() async {
     final response = await _client.postJson(
       '/api/auth/login',
-      data: {'username': 'demo', 'password': 'demo'},
+      data: {'username': 'demo', 'password': '123456'},
     );
 
     final data = response['data'];

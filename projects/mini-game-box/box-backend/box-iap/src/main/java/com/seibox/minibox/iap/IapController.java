@@ -1,6 +1,7 @@
 package com.seibox.minibox.iap;
 
 import com.seibox.minibox.common.ApiResponse;
+import com.seibox.minibox.common.CurrentUserContext;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +23,13 @@ public class IapController {
 
     @PostMapping("/order")
     public ApiResponse<PurchaseOrderResponse> createOrder(@RequestBody CreateOrderRequest request) {
-        return ApiResponse.ok(iapService.createOrder(request));
+        return ApiResponse.ok(iapService.createOrder(CurrentUserContext.getUserId(), request));
     }
 
     @PostMapping("/order/{orderNo}/pay")
     public ResponseEntity<?> pay(@PathVariable String orderNo) {
         try {
-            return ResponseEntity.ok(ApiResponse.ok(iapService.pay(orderNo)));
+            return ResponseEntity.ok(ApiResponse.ok(iapService.pay(CurrentUserContext.getUserId(), orderNo)));
         } catch (IllegalStateException ex) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                 "error", Map.of(

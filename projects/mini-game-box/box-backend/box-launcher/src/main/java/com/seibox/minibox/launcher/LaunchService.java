@@ -14,7 +14,7 @@ public class LaunchService {
         this.launchSessionRepository = launchSessionRepository;
     }
 
-    public LaunchPrepareResponse prepare(LaunchRequest request, String baseUrl) {
+    public LaunchPrepareResponse prepare(Long userId, LaunchRequest request, String baseUrl) {
         boolean shopGame = request.gameId() != null && request.gameId() == 2L;
         String launchPath = shopGame
             ? "/h5/shop-game/index.html"
@@ -58,7 +58,7 @@ public class LaunchService {
             )
         );
 
-        launchSessionRepository.save(response);
+        launchSessionRepository.save(userId, response);
         return response;
     }
 

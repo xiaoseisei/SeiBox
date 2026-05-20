@@ -9,15 +9,22 @@ public class ProfileService {
 
     private final AuthService authService;
     private final UserProfileRepository userProfileRepository;
+    private final ProfileQueryRepository profileQueryRepository;
 
-    public ProfileService(AuthService authService, UserProfileRepository userProfileRepository) {
+    public ProfileService(
+        AuthService authService,
+        UserProfileRepository userProfileRepository,
+        ProfileQueryRepository profileQueryRepository
+    ) {
         this.authService = authService;
         this.userProfileRepository = userProfileRepository;
+        this.profileQueryRepository = profileQueryRepository;
     }
 
     public ProfileResponse loadMyProfile() {
         CurrentUserResponse user = authService.currentUser();
         UserProfile profile = userProfileRepository.findByUsername(user.username());
+        ProfileQueryRepository.ProfileSnapshot snapshot = profileQueryRepository.loadSnapshot(profile.id());
 
         return new ProfileResponse(
             profile.id(),
@@ -27,18 +34,12 @@ public class ProfileService {
             profile.bio(),
             profile.walletBalanceFen(),
             List.of(
-                new ProfileResponse.ProfileStat("games", "游戏数", "12"),
-                new ProfileResponse.ProfileStat("saves", "存档", "8"),
-                new ProfileResponse.ProfileStat("orders", "内购订单", "3")
+                new ProfileResponse.ProfileStat("games", "游戏数", String.valueOf(snapshot.gamesCount())),
+                new ProfileResponse.ProfileStat("saves", "存档", String.valueOf(snapshot.savesCount())),
+                new ProfileResponse.ProfileStat("orders", "内购订单", String.valueOf(snapshot.ordersCount()))
             ),
-            List.of(
-                new ProfileResponse.RecentGame(1L, "像素冒险", "2026-05-18 19:20"),
-                new ProfileResponse.RecentGame(2L, "星际守望", "2026-05-18 18:05")
-            ),
-            List.of(
-                new ProfileResponse.RecentOrder("IAP-20260518-0001", "新手金币包", "PAID", 600),
-                new ProfileResponse.RecentOrder("IAP-20260518-0002", "体力补给包", "CREATED", 300)
-            )
+            snapshot.recentGames(),
+            snapshot.recentOrders()
         );
     }
 }

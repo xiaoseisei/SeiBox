@@ -31,6 +31,13 @@ public class UserProfileRepository {
         return list.isEmpty() ? null : list.getFirst();
     }
 
+    public UserProfile findById(Long userId) {
+        var list = jdbcTemplate.query(
+            "select id, username, password_hash, nickname, avatar_url, bio, wallet_balance_fen, status from mini_user where id = ?",
+            ROW_MAPPER, userId);
+        return list.isEmpty() ? null : list.getFirst();
+    }
+
     public record UserProfile(
         Long id,
         String username,
