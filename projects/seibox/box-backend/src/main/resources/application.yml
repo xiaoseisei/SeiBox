@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: seibox-backend
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/seibox
+    username: seibox
+    password: seibox
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 210MB
+
+server:
+  port: 8081
+
+jwt:
+  secret: seibox-local-dev-secret-min-32-chars
+  access-expiration: 15m
+  refresh-expiration: 7d
+
+storage:
+  root: ./data/storage
+  max-game-size: 209715200
+
+logging:
+  level:
+    com.seibox: DEBUG

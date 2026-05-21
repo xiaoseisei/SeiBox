@@ -1,0 +1,20 @@
+# Maven build output
+box-backend/target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and local config
+.env
+secrets/
+
+# Runtime storage
+data/
