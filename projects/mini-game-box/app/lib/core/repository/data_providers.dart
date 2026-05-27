@@ -87,6 +87,10 @@ final communityDetailProvider = FutureProvider.family<CommunityPostDetail, int>(
 });
 
 final profileProvider = FutureProvider<ProfileSnapshot>((ref) {
+  final authState = ref.watch(authSessionProvider);
+  if (!authState.isAuthenticated || authState.token == null || authState.token!.isEmpty) {
+    return ProfileSnapshot.guest();
+  }
   return ref.watch(miniBoxRepositoryProvider).loadProfile();
 });
 

@@ -9,6 +9,11 @@ spring:
     url: jdbc:postgresql://localhost:5432/seibox
     username: seibox
     password: seibox
+  data:
+    redis:
+      host: ${SEIBOX_REDIS_HOST:localhost}
+      port: ${SEIBOX_REDIS_PORT:6379}
+      timeout: 1s
   servlet:
     multipart:
       max-file-size: 200MB
@@ -18,9 +23,24 @@ server:
   port: 8081
 
 jwt:
-  secret: seibox-local-dev-secret-min-32-chars
+  secret: ${SEIBOX_JWT_SECRET:seibox-local-dev-secret-min-32-chars}
   access-expiration: 15m
   refresh-expiration: 7d
+
+app:
+  security:
+    cookie-secure: ${SEIBOX_COOKIE_SECURE:false}
+  cors:
+    allowed-origin-patterns: ${SEIBOX_CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:8000,http://localhost:3000,http://127.0.0.1:8000,http://127.0.0.1:3000,http://10.0.2.2:8000,http://10.0.2.2:3000}
+  community:
+    cache:
+      enabled: ${SEIBOX_COMMUNITY_CACHE_ENABLED:true}
+      key-prefix: ${SEIBOX_COMMUNITY_CACHE_PREFIX:seibox:community:}
+      categories-ttl: 10m
+      posts-ttl: 2m
+      post-detail-ttl: 2m
+      comments-ttl: 1m
+      null-ttl: 30s
 
 storage:
   root: ./data/storage

@@ -4,6 +4,8 @@
 > **架构**：Spring Boot Maven 多模块单体 + Flutter Android 客户端 + PostgreSQL + Redis + 本地文件存储（预留 MinIO） + Docker Compose 部署
 > **编写时间**：2026-05-17
 
+> **补充**：H5 浏览器模式已统一直连后端 API，`manifestUrl` 会解析为后端绝对地址，避免 `file://` 相对路径导致的资源失效。
+
 ---
 
 ## 一、产品定义
@@ -161,6 +163,36 @@ box-backend/
 | — | save | 新增：存档服务 |
 | — | community | 新增：综合社区信息流 |
 | — | file | 新增：本地文件服务 + MinIO 抽象 |
+
+### 4.3 数据迁移原则
+
+`trading-system` 的内容不会被一比一搬运到 `mini-game-box`，而是按游戏盒子的业务域重新命名和分表。
+
+1. 数据库先采用 PostgreSQL，迁移脚本统一交给 Flyway 管理。
+2. 核心业务表使用 `mini_` 前缀，避免和其他学习项目或临时脚本冲突。
+3. 主数据优先使用规范化关系表，列表型展示字段先用 `text` 保存序列化内容，等查询场景稳定后再拆成独立子表。
+4. `auth`、`game`、`launcher`、`save`、`iap`、`community`、`file` 是第一批要迁移的业务域。
+5. `order`、`payment`、`distribution`、`reconciliation`、`idempotent` 这些 trading-system 能力只保留对盒子有价值的思路，不保留原始模块边界。
+
+### 4.4 第一阶段数据库表类型
+
+| 业务域 | 表类型 | 说明 |
+|--------|--------|------|
+| `auth` | 账号表、用户资料表、登录会话表 | 直接支撑登录态、个人页和 token 生命周期 |
+| `game` | 游戏主表、首页分区表、分区关联表 | 支撑首页陈列、详情页和推荐流 |
+| `launcher` | 启动版本表、启动会话表 | 支撑 `POST /api/launcher/prepare` 和壳页展示 |
+| `save` | 存档快照表、冲突记录表 | 支撑 `saveVersion`、冲突确认和历史回看 |
+| `iap` | SKU 表、订单表、支付记录表、钱包表、钱包流水表 | 支撑内购、支付结果和余额展示 |
+| `community` | 帖子表、评论表 | 支撑信息流、详情和评论发送 |
+| `file` | 文件对象表 | 支撑本地存储和后续 MinIO 抽象 |
+
+### 4.5 迁移顺序
+
+1. 先把数据库基础设施和核心 schema 定住。
+2. 再把账号、个人页和登录态接到数据库。
+3. 再把游戏目录、首页分区和启动会话接到数据库。
+4. 再把存档、内购、支付结果和社区信息流接到数据库。
+5. 最后再考虑管理、审计、统计和更细的历史记录表。
 
 ### 4.3 Flutter 客户端模块
 
@@ -351,6 +383,14 @@ interface GameBoxBridge {
 5. Flutter 会在应用启动时注入登录态 token，并把它同时用于 HTTP 请求头和 H5 桥接
 6. 存档冲突时会弹出确认框，支付完成后会打开独立结果页
 
+当前后端已经落地的第一版支付闭环如下：
+
+1. `POST /api/iap/order` 创建 `mini_purchase_order`
+2. `POST /api/iap/order/{orderNo}/pay` 在事务内锁定订单与用户钱包余额
+3. 支付成功后扣减 `mini_user.wallet_balance_fen`
+4. 同步写入 `mini_wallet_ledger`，通过 `order_no` 关联订单与账本
+5. 重复支付返回 `ORDER_ALREADY_PAID`，余额不足返回 `INSUFFICIENT_WALLET_BALANCE`
+
 Bridge 返回协议建议统一为：
 
 ```typescript
@@ -506,6 +546,13 @@ MinIO 是后续替换方案，不是第一阶段必选依赖。
 | GET | `/api/iap/orders` | 我的内购记录 |
 | GET | `/api/iap/wallet` | 钱包余额 |
 | POST | `/api/iap/wallet/charge` | 模拟充值 |
+
+`POST /api/iap/order/{orderNo}/pay` 的第一阶段约束：
+
+1. 只能由已登录用户调用
+2. 订单只能成功支付一次
+3. 余额不足时不允许把订单改成 `PAID`
+4. 订单状态、余额扣减和 `mini_wallet_ledger` 写入必须在同一事务里完成
 
 ### 8.6 个人页
 

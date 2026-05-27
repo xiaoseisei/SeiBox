@@ -74,6 +74,20 @@ class ProfileSnapshot {
     required this.recentOrders,
   });
 
+  factory ProfileSnapshot.guest() {
+    return const ProfileSnapshot(
+      userId: 0,
+      username: 'guest',
+      nickname: '未登录用户',
+      avatarUrl: '',
+      bio: '登录后可以查看账号资料、最近游戏和订单记录。',
+      walletBalanceFen: 0,
+      stats: [],
+      recentGames: [],
+      recentOrders: [],
+    );
+  }
+
   factory ProfileSnapshot.fromJson(Map<String, dynamic> json) {
     return ProfileSnapshot(
       userId: (json['userId'] as num).toInt(),

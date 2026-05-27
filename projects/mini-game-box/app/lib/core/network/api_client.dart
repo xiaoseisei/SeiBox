@@ -1,5 +1,14 @@
 import 'package:dio/dio.dart';
 
+class UnauthorizedException implements Exception {
+  UnauthorizedException([this.message = 'Unauthorized']);
+
+  final String message;
+
+  @override
+  String toString() => 'UnauthorizedException($message)';
+}
+
 class ApiClient {
   ApiClient({
     required String baseUrl,
@@ -27,6 +36,15 @@ class ApiClient {
         onError: (error, handler) {
           if (error.response?.statusCode == 401) {
             onUnauthorized?.call();
+            handler.reject(
+              DioException(
+                requestOptions: error.requestOptions,
+                response: error.response,
+                type: error.type,
+                error: UnauthorizedException(),
+              ),
+            );
+            return;
           }
           handler.next(error);
         },

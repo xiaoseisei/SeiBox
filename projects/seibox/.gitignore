@@ -4,6 +4,9 @@ box-backend/target/
 *.jar
 *.war
 
+# Claude Code
+.claude/
+
 # IDE
 .idea/
 *.iml
@@ -18,3 +21,20 @@ secrets/
 
 # Runtime storage
 data/
+
+# Node
+node_modules/
+dev-portal/node_modules/
+
+# Build output
+dev-portal/dist/
+dev-portal/.cache/
+dev-portal/src/.umi/
+dev-portal/src/.umi-production/
+dev-portal/.umi/
+
+# Test artifacts
+box-backend/test-artifacts/
+
+# OS
+*.log

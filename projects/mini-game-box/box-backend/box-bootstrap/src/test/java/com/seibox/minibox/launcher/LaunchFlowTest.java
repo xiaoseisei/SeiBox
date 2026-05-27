@@ -3,6 +3,8 @@ package com.seibox.minibox.launcher;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -125,5 +127,15 @@ class LaunchFlowTest extends EmbeddedPostgresTestSupport {
 
         mockMvc.perform(get("/api/saves/1"))
             .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void allowsCorsPreflightForBrowserModeRequests() throws Exception {
+        mockMvc.perform(options("/api/iap/order")
+                .header("Origin", "http://localhost:5173")
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "authorization,content-type"))
+            .andExpect(status().isOk())
+            .andExpect(header().exists("Access-Control-Allow-Origin"));
     }
 }

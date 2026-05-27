@@ -205,7 +205,7 @@ class _LaunchReadyView extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onOpenGame,
                     icon: const Icon(Icons.open_in_browser),
-                    label: const Text('进入壳页'),
+                    label: const Text('打开壳页'),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -228,8 +228,22 @@ class _LaunchReadyView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('会话细节', style: Theme.of(context).textTheme.titleLarge),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: scheme.secondary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '会话细节',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text('让“我现在在哪一步”更明确', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
+                _LaunchLine(label: '当前阶段', value: '准备会话 / 壳页先行'),
+                const SizedBox(height: 8),
                 _LaunchLine(label: '壳页地址', value: launchHost),
                 const SizedBox(height: 8),
                 _LaunchLine(label: 'manifest 地址', value: session.manifestUrl),
@@ -263,7 +277,19 @@ class _LaunchReadyView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('资源清单', style: Theme.of(context).textTheme.titleLarge),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: scheme.tertiary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '资源清单',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text('让资源状态有可见性', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 if (manifest == null)
                   const Text('资源清单还在加载，壳页会先打开会话。')
@@ -302,7 +328,19 @@ class _LaunchReadyView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('启动顺序', style: Theme.of(context).textTheme.titleLarge),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '启动顺序',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text('把“先壳页后内容”讲清楚', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 const _FlowRow(
                   index: '1',

@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/seibox
+    username: seibox
+    password: seibox
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+app:
+  community:
+    cache:
+      enabled: false
+
+jwt:
+  secret: seibox-test-secret-key-min-32-chars-long!
+  access-expiration: 15m
+  refresh-expiration: 7d
+  issuer: seibox-test
+
+storage:
+  root: ./data/test-storage
+
+logging:
+  level:
+    com.seibox: DEBUG

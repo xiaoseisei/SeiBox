@@ -1,0 +1,103 @@
+/* SeiBox 开发者门户 — 全局样式覆盖 */
+
+/* 大面积拖拽上传区渐变背景 */
+.package-dropzone {
+  background: linear-gradient(135deg, #f0f5ff 0%, #e6f7ff 50%, #f0f5ff 100%);
+  border: 2px dashed #1677ff;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+.package-dropzone:hover,
+.package-dropzone--active {
+  background: linear-gradient(135deg, #e6f7ff 0%, #d6e4ff 50%, #e6f7ff 100%);
+  border-color: #0958d9;
+  box-shadow: 0 8px 24px rgba(22, 119, 255, 0.12);
+}
+
+/* 步骤指示器 */
+.step-navigator .ant-steps-item-title {
+  font-size: 14px;
+}
+.step-navigator .ant-steps-item-description {
+  font-size: 12px;
+}
+
+/* 发布摘要侧栏 — sticky */
+.publish-sidebar {
+  position: sticky;
+  top: 24px;
+}
+
+/* 校验清单中的成功/失败图标 */
+.validation-item-pass {
+  color: #52c41a;
+}
+.validation-item-fail {
+  color: #ff4d4f;
+}
+
+/* 识别结果卡片内的标签值间距 */
+.summary-grid .ant-descriptions-item-label {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+.summary-grid .ant-descriptions-item-content {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* 失败版本行高亮 */
+.version-row-failed td {
+  background: rgba(255, 77, 79, 0.06) !important;
+}
+.version-row-failed:hover td {
+  background: rgba(255, 77, 79, 0.1) !important;
+}
+.version-row-failed td:first-child {
+  box-shadow: inset 3px 0 0 #ff4d4f;
+}
+
+/* 登录页 */
+.login-bg {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f5ff 0%, #e6f7ff 40%, #f0f5ff 100%);
+}
+
+.login-card {
+  width: 420px;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(22, 119, 255, 0.08);
+}
+
+.login-card .ant-card-body {
+  padding: 40px 36px;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.login-logo {
+  font-size: 44px;
+  color: #1677ff;
+  margin-bottom: 12px;
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* 三列布局响应式 */
+@media (max-width: 1200px) {
+  .release-studio-layout {
+    flex-direction: column;
+  }
+  .publish-sidebar {
+    position: static;
+  }
+}

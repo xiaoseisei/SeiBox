@@ -3,6 +3,7 @@ import '../models/commerce_models.dart';
 import '../models/game_models.dart';
 import '../models/launch_models.dart';
 import '../models/profile_models.dart';
+import '../network/api_client.dart';
 import 'mini_box_repository.dart';
 
 class HybridMiniBoxRepository implements MiniBoxRepository {
@@ -15,6 +16,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<List<GameSection>> loadHomeSections() async {
     try {
       return await remote.loadHomeSections();
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadHomeSections();
     }
@@ -24,6 +27,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<GameDetail> loadGameDetail(int gameId) async {
     try {
       return await remote.loadGameDetail(gameId);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadGameDetail(gameId);
     }
@@ -33,6 +38,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<LaunchSession> prepareLaunch(int gameId) async {
     try {
       return await remote.prepareLaunch(gameId);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.prepareLaunch(gameId);
     }
@@ -42,6 +49,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<LaunchManifest> loadLaunchManifest(int gameId) async {
     try {
       return await remote.loadLaunchManifest(gameId);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadLaunchManifest(gameId);
     }
@@ -51,6 +60,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<CommunityFeed> loadCommunityFeed() async {
     try {
       return await remote.loadCommunityFeed();
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadCommunityFeed();
     }
@@ -60,6 +71,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<CommunityPostDetail> loadCommunityDetail(int postId) async {
     try {
       return await remote.loadCommunityDetail(postId);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadCommunityDetail(postId);
     }
@@ -77,6 +90,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
         authorName: authorName,
         content: content,
       );
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.addComment(
         postId: postId,
@@ -90,6 +105,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<ProfileSnapshot> loadProfile() async {
     try {
       return await remote.loadProfile();
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadProfile();
     }
@@ -99,6 +116,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<SaveSnapshot?> loadSave(int gameId) async {
     try {
       return await remote.loadSave(gameId);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.loadSave(gameId);
     }
@@ -116,6 +135,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
         payload: payload,
         saveVersion: saveVersion,
       );
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.saveProgress(
         gameId: gameId,
@@ -132,6 +153,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   }) async {
     try {
       return await remote.createPurchaseOrder(gameId: gameId, skuId: skuId);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.createPurchaseOrder(gameId: gameId, skuId: skuId);
     }
@@ -141,6 +164,8 @@ class HybridMiniBoxRepository implements MiniBoxRepository {
   Future<PurchaseOrder> payPurchaseOrder(String orderNo) async {
     try {
       return await remote.payPurchaseOrder(orderNo);
+    } on UnauthorizedException {
+      rethrow;
     } catch (_) {
       return fallback.payPurchaseOrder(orderNo);
     }

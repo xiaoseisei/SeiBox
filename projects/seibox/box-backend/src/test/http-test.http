@@ -1,0 +1,141 @@
+### SeiBox HTTP 联调脚本
+###
+### 用法：
+### 1. 先启动 PostgreSQL 与 Spring Boot 后端
+### 2. 按顺序执行：上传 -> resolve -> 全量下载 -> Range 下载
+### 3. 下载结果建议配合 PowerShell 的 Get-FileHash / fc /b 做完整性验证
+@host = http://localhost:8081
+@gameId = 1
+@version = 1.0.1
+
+###
+### ====== 开发者门户 API（两段式） ======
+###
+
+###
+### 0. 游戏列表
+GET {{host}}/api/developer/games
+Accept: application/json
+
+###
+### 0b. 版本列表
+GET {{host}}/api/developer/games/{{gameId}}/versions
+Accept: application/json
+
+###
+### 1a. 预检识别（inspect）
+POST {{host}}/api/developer/packages/inspect
+Content-Type: multipart/form-data; boundary=SeiBoxBoundary
+
+--SeiBoxBoundary
+Content-Disposition: form-data; name="file"; filename="test-game.zip"
+
+< E:/claude/project/SeiBox/projects/seibox/box-backend/test-artifacts/test-game.zip
+--SeiBoxBoundary--
+
+###
+### 1b. 正式发布（publish）
+### 注意: 请将 inspectToken 替换为 1a 返回的实际 token
+POST {{host}}/api/developer/games/{{gameId}}/versions/publish
+Content-Type: application/json
+
+{
+  "inspectToken": "is_xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "version": "1.0.2",
+  "changelog": "通过两段式 inspect→publish 发布",
+  "forceUpdate": false
+}
+
+###
+### ====== 旧上传（已废弃） ======
+
+###
+### 1. 上传游戏版本包（旧方式，即将移除）
+POST {{host}}/api/developer/games/{{gameId}}/versions
+Content-Type: multipart/form-data; boundary=SeiBoxBoundary
+
+--SeiBoxBoundary
+Content-Disposition: form-data; name="file"; filename="test-game.zip"
+
+< E:/claude/project/SeiBox/projects/seibox/box-backend/test-artifacts/test-game.zip
+--SeiBoxBoundary
+Content-Disposition: form-data; name="version"
+
+{{version}}
+--SeiBoxBoundary
+Content-Disposition: form-data; name="changelog"
+
+initial upload by http-test
+--SeiBoxBoundary
+Content-Disposition: form-data; name="forceUpdate"
+
+false
+--SeiBoxBoundary--
+
+###
+### 2. 版本解析：客户端本地无版本
+GET {{host}}/api/client/games/{{gameId}}/resolve?current_version=
+Accept: application/json
+
+###
+### 3. 版本解析：客户端已是最新版本
+GET {{host}}/api/client/games/{{gameId}}/resolve?current_version={{version}}
+Accept: application/json
+
+###
+### 4. 全量下载游戏包
+### 建议执行后在响应面板查看：
+### - Accept-Ranges: bytes
+### - X-Content-SHA256
+### - Content-Length
+GET {{host}}/api/client/games/{{gameId}}/versions/{{version}}/package
+Accept: application/octet-stream
+
+###
+### 5. Range 下载：前 128 字节
+### 预期：
+### - HTTP 206
+### - Content-Range: bytes 0-127/...
+### - Content-Length: 128
+GET {{host}}/api/client/games/{{gameId}}/versions/{{version}}/package
+Range: bytes=0-127
+Accept: application/octet-stream
+
+###
+### 6. Range 下载：从 128 到结尾
+### 预期：
+### - HTTP 206
+### - Content-Range: bytes 128-.../...
+GET {{host}}/api/client/games/{{gameId}}/versions/{{version}}/package
+Range: bytes=128-
+Accept: application/octet-stream
+
+###
+### 7. 非法 Range：验证错误处理
+### 预期：
+### - HTTP 400
+### - data.errorCode = RANGE_NOT_SATISFIABLE
+GET {{host}}/api/client/games/{{gameId}}/versions/{{version}}/package
+Range: bytes=999999-1000000
+Accept: application/octet-stream
+
+###
+### 8. 非法版本：验证版本不存在错误
+### 预期：
+### - HTTP 400
+### - data.errorCode = VERSION_NOT_FOUND
+GET {{host}}/api/client/games/{{gameId}}/versions/9.9.9/package
+Accept: application/octet-stream
+
+###
+### 建议的外部校验命令（PowerShell）
+### 1. 全量包哈希：
+###    Get-FileHash .\full-package.zip -Algorithm SHA256
+###
+### 2. 分片拼接：
+###    $bytes1 = [System.IO.File]::ReadAllBytes(".\part-0-127.bin")
+###    $bytes2 = [System.IO.File]::ReadAllBytes(".\part-128-end.bin")
+###    [System.IO.File]::WriteAllBytes(".\merged.zip", $bytes1 + $bytes2)
+###
+### 3. 二进制对比：
+###    fc /b .\full-package.zip .\merged.zip

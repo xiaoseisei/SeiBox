@@ -307,7 +307,51 @@
 
   var search = new URL(window.location.href).searchParams;
   var gameId = search.get('gameId') || '1';
-  var manifestUrl = search.get('manifestUrl') || ('/api/files/games/' + gameId + '/manifest');
+  function resolveApiBaseUrl() {
+    if (window.GameBoxBridgeHelpers && typeof window.GameBoxBridgeHelpers.resolveApiBaseUrl === 'function') {
+      return window.GameBoxBridgeHelpers.resolveApiBaseUrl();
+    }
+
+    var explicit = null;
+    try {
+      explicit = search.get('apiBaseUrl');
+    } catch (error) {
+      explicit = null;
+    }
+    if (explicit) {
+      return explicit.replace(/\/$/, '');
+    }
+
+    if (window.GameBoxApiBaseUrl) {
+      return String(window.GameBoxApiBaseUrl).replace(/\/$/, '');
+    }
+
+    if (
+      window.location &&
+      /^https?:$/.test(window.location.protocol) &&
+      window.location.origin &&
+      window.location.origin !== 'null'
+    ) {
+      return window.location.origin.replace(/\/$/, '');
+    }
+
+    return 'http://127.0.0.1:8080';
+  }
+
+  function resolveManifestUrl() {
+    var explicit = search.get('manifestUrl');
+    if (explicit) {
+      return explicit;
+    }
+
+    if (window.GameBoxBridgeHelpers && typeof window.GameBoxBridgeHelpers.resolveManifestUrl === 'function') {
+      return window.GameBoxBridgeHelpers.resolveManifestUrl(gameId);
+    }
+
+    return resolveApiBaseUrl() + '/api/files/games/' + gameId + '/manifest';
+  }
+
+  var manifestUrl = resolveManifestUrl();
 
   var state = {
     gold: 0,

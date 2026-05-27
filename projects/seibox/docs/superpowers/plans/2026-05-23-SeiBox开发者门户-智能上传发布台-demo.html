@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeiBox 智能上传发布台 Demo</title>
+  <style>
+    :root {
+      --primary: #1677ff;
+      --primary-hover: #4096ff;
+      --success: #52c41a;
+      --warning: #faad14;
+      --error: #ff4d4f;
+      --text: #1f1f1f;
+      --text-secondary: #595959;
+      --text-tertiary: #8c8c8c;
+      --border: #f0f0f0;
+      --border-strong: #d9d9d9;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --card-soft: #fafcff;
+      --shadow: 0 6px 20px rgba(31, 35, 41, 0.06);
+      --shadow-soft: 0 2px 8px rgba(31, 35, 41, 0.05);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --sidebar-width: 312px;
+      --steps-width: 220px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(22, 119, 255, 0.08), transparent 28%),
+        linear-gradient(180deg, #f7f9fc 0%, #f3f6fb 100%);
+      color: var(--text);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 64px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(240, 240, 240, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1677ff, #69b1ff);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(22, 119, 255, 0.28);
+      font-size: 18px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .page {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 720px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: var(--steps-width) minmax(0, 1fr) var(--sidebar-width);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(240, 240, 240, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .section {
+      padding: 22px;
+    }
+
+    .section + .section {
+      border-top: 1px solid var(--border);
+    }
+
+    .steps-card {
+      position: sticky;
+      top: 92px;
+      overflow: hidden;
+    }
+
+    .steps-header {
+      padding: 18px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .step-list {
+      padding: 10px 12px 18px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      position: relative;
+      transition: 0.25s ease;
+    }
+
+    .step + .step {
+      margin-top: 8px;
+    }
+
+    .step.active {
+      background: rgba(22, 119, 255, 0.08);
+    }
+
+    .step.done {
+      background: rgba(82, 196, 26, 0.07);
+    }
+
+    .step-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+    }
+
+    .step.active .step-index {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .step.done .step-index {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 2px 0 4px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      line-height: 1.55;
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .upload-zone {
+      padding: 28px;
+      border: 1.5px dashed #91caff;
+      background:
+        linear-gradient(180deg, rgba(230, 244, 255, 0.7), rgba(246, 250, 255, 0.95));
+      border-radius: 18px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -70px auto;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(22, 119, 255, 0.12), transparent 70%);
+      pointer-events: none;
+    }
+
+    .upload-zone.dragging {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(22, 119, 255, 0.14);
+      border-color: var(--primary);
+    }
+
+    .upload-icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #1677ff, #69b1ff);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      box-shadow: 0 14px 28px rgba(22, 119, 255, 0.24);
+      margin-bottom: 18px;
+    }
+
+    .upload-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .upload-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      max-width: 660px;
+      margin-bottom: 22px;
+    }
+
+    .hint-list {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+    }
+
+    .tag.blue {
+      color: var(--primary);
+      border-color: rgba(22, 119, 255, 0.2);
+      background: rgba(22, 119, 255, 0.06);
+    }
+
+    .tag.green {
+      color: #389e0d;
+      border-color: rgba(82, 196, 26, 0.24);
+      background: rgba(82, 196, 26, 0.08);
+    }
+
+    .tag.orange {
+      color: #d46b08;
+      border-color: rgba(250, 173, 20, 0.3);
+      background: rgba(250, 173, 20, 0.08);
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary-hover);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(22, 119, 255, 0.22);
+    }
+
+    .btn-primary:hover {
+      border-color: var(--primary-hover);
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: rgba(22, 119, 255, 0.06);
+      border-color: rgba(22, 119, 255, 0.18);
+      color: var(--primary);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .progress-wrap {
+      width: min(560px, 100%);
+      margin-top: 22px;
+      display: none;
+    }
+
+    .progress-wrap.visible {
+      display: block;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #edf2ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #1677ff, #69b1ff);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-desc {
+      margin-top: 6px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-item {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .summary-value {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .check-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 1px;
+      font-size: 13px;
+    }
+
+    .check-item.pass .check-icon {
+      color: #fff;
+      background: var(--success);
+    }
+
+    .check-item.warn .check-icon {
+      color: #fff;
+      background: var(--warning);
+    }
+
+    .check-content strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .check-content span {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .field input,
+    .field textarea,
+    .game-option {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fff;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text);
+      transition: 0.2s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+    }
+
+    .field textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .game-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .game-option {
+      cursor: pointer;
+      padding: 14px;
+      background: var(--card-soft);
+    }
+
+    .game-option.active {
+      border-color: rgba(22, 119, 255, 0.4);
+      background: rgba(22, 119, 255, 0.06);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.08);
+    }
+
+    .game-option strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .game-option span {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+    }
+
+    .switch-copy strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .switch-copy span {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.16);
+      position: relative;
+      cursor: pointer;
+      transition: 0.2s ease;
+      flex: none;
+    }
+
+    .switch::after {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: 0.2s ease;
+    }
+
+    .switch.on {
+      background: var(--primary);
+    }
+
+    .switch.on::after {
+      left: 23px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 92px;
+      overflow: hidden;
+    }
+
+    .sidebar .section {
+      padding: 20px;
+    }
+
+    .side-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .side-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .side-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .side-row span:first-child {
+      color: var(--text-tertiary);
+    }
+
+    .side-row strong {
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .side-divider {
+      margin: 18px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .side-price {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .side-price span {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .side-price strong {
+      color: var(--primary);
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .side-note {
+      margin-top: 12px;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .success-wrap {
+      padding: 12px 0 6px;
+    }
+
+    .success-panel {
+      border-radius: 18px;
+      border: 1px solid rgba(82, 196, 26, 0.16);
+      background: linear-gradient(180deg, rgba(246, 255, 237, 0.95), #fff);
+      padding: 28px;
+      text-align: center;
+    }
+
+    .success-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      background: var(--success);
+      color: #fff;
+      font-size: 32px;
+      box-shadow: 0 12px 30px rgba(82, 196, 26, 0.22);
+    }
+
+    .success-panel h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .success-panel p {
+      margin: 0 auto 18px;
+      color: var(--text-secondary);
+      max-width: 720px;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .version-bar {
+      margin: 22px auto 0;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .version-stat {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid rgba(82, 196, 26, 0.14);
+      padding: 14px;
+    }
+
+    .version-stat span {
+      display: block;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .version-stat strong {
+      display: block;
+      font-size: 16px;
+      word-break: break-word;
+    }
+
+    @media (max-width: 1280px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-card,
+      .sidebar {
+        position: static;
+      }
+
+      .summary-grid,
+      .form-grid,
+      .version-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        padding: 18px;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+
+      .hero-copy h1 {
+        font-size: 28px;
+      }
+
+      .game-options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>SeiBox 开发者中心</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn">版本列表</button>
+        <button class="btn">打包规范</button>
+        <button class="btn btn-soft">开发者 / Studio Nova</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>智能上传发布台</h1>
+          <p>像上传图片一样上传 zip 包，但平台不会只接收文件。它会自动识别 manifest、入口文件、资源清单与窗口信息，再把真正需要你确认的发布信息收束到最后一步。</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="heroPrimary">体验智能识别</button>
+          <button class="btn" id="heroReset">重置演示</button>
+        </div>
+      </section>
+
+      <section class="main-grid">
+        <aside class="card steps-card">
+          <div class="steps-header">发布流程</div>
+          <div class="step-list">
+            <div class="step active" id="step-upload">
+              <div class="step-index">1</div>
+              <div>
+                <div class="step-title">上传游戏包</div>
+                <div class="step-desc">拖拽 zip 或使用示例包，进入临时预检与识别。</div>
+              </div>
+            </div>
+            <div class="step" id="step-review">
+              <div class="step-index">2</div>
+              <div>
+                <div class="step-title">确认识别信息</div>
+                <div class="step-desc">系统展示 manifest、入口、资源与校验摘要。</div>
+              </div>
+            </div>
+            <div class="step" id="step-finish">
+              <div class="step-index">3</div>
+              <div>
+                <div class="step-title">发布完成</div>
+                <div class="step-desc">确认发布后生成版本记录，并进入追踪管理。</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="workspace">
+          <section class="card section" id="uploadSection">
+            <div class="card-title-row">
+              <div>
+                <h2 class="card-title">上传 zip 包</h2>
+                <div class="card-desc">上传不会立即发布。系统会先解析 `manifest.json`、校验 `entry`、检查 `shell.html` 与 `assets` 引用。</div>
+              </div>
+              <div class="tag blue">预检识别阶段</div>
+            </div>
+
+            <div class="upload-zone" id="uploadZone">
+              <div class="upload-icon">⬆</div>
+              <div class="upload-title">拖拽 zip 包到这里，或点击选择文件</div>
+              <div class="upload-subtitle">更像一个开发者发布台，而不是普通表单。选择文件后，系统会先做格式检查、结构校验和 manifest 自动识别，然后再让你确认发布。</div>
+              <div class="actions-row">
+                <button class="btn btn-primary" id="pickFileBtn">选择 zip 文件</button>
+                <button class="btn" id="demoFileBtn">使用示例包体验识别</button>
+              </div>
+              <div class="hint-list">
+                <div class="tag">仅支持 .zip</div>
+                <div class="tag">最大 200MB</div>
+                <div class="tag">manifest 自动识别</div>
+                <div class="tag">assets 对账校验</div>
+              </div>
+              <div class="progress-wrap" id="progressWrap">
+                <div class="progress-meta">
+                  <span id="progressLabel">正在上传并分析包内容...</span>
+                  <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+              </div>
+              <input type="file" id="fileInput" accept=".zip" class="hidden" />
+            </div>
+          </section>
+
+          <section class="card section hidden" id="summarySection">
+            <div class="card-title-row">
+              <div>
+                <h2 class="card-title">自动识别结果</h2>
+                <div class="card-desc">以下字段由系统从 zip 包中自动提取。建议把系统识别出的版本号作为主版本来源，减少重复输入。</div>
+              </div>
+              <div class="tag green" id="identifiedBadge">识别成功</div>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-item">
+                <div class="summary-label">游戏名称</div>
+                <div class="summary-value" id="manifestName">Sei Runner</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">manifest 版本号</div>
+                <div class="summary-value" id="manifestVersion">1.2.0</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">入口文件</div>
+                <div class="summary-value" id="manifestEntry">dist/index.js</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">资源数量</div>
+                <div class="summary-value" id="manifestAssets">18 个文件</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">权限声明</div>
+                <div class="summary-value" id="manifestPermissions">storage, clipboard</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">窗口尺寸</div>
+                <div class="summary-value" id="manifestWindow">1280 × 720</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">SHA-256</div>
+                <div class="summary-value" id="manifestSha">b142f1...0cd9</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">包大小</div>
+                <div class="summary-value" id="manifestSize">5.2 MB</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card section hidden" id="validationSection">
+            <div class="card-title-row">
+              <div>
+                <h2 class="card-title">平台校验结果</h2>
+                <div class="card-desc">把“包本身有问题”和“业务上不能发”明确分开，让开发者知道下一步该修包还是该改配置。</div>
+              </div>
+              <div class="tag orange">共 5 项检查</div>
+            </div>
+            <div class="checklist">
+              <div class="check-item pass">
+                <div class="check-icon">✓</div>
+                <div class="check-content">
+                  <strong>manifest.json 已发现</strong>
+                  <span>已成功解析，并读取到名称、版本号、入口、权限与窗口信息。</span>
+                </div>
+              </div>
+              <div class="check-item pass">
+                <div class="check-icon">✓</div>
+                <div class="check-content">
+                  <strong>manifest 版本与包声明一致</strong>
+                  <span>平台识别版本为 <span id="validationVersion">1.2.0</span>，后续默认作为发布版本号。</span>
+                </div>
+              </div>
+              <div class="check-item pass">
+                <div class="check-icon">✓</div>
+                <div class="check-content">
+                  <strong>入口文件存在</strong>
+                  <span>已找到 <span id="validationEntry">dist/index.js</span>，可作为运行入口。</span>
+                </div>
+              </div>
+              <div class="check-item pass">
+                <div class="check-icon">✓</div>
+                <div class="check-content">
+                  <strong>shell.html 存在</strong>
+                  <span>运行壳页完整，符合当前平台加载要求。</span>
+                </div>
+              </div>
+              <div class="check-item pass">
+                <div class="check-icon">✓</div>
+                <div class="check-content">
+                  <strong>assets 引用已全部解析</strong>
+                  <span>manifest 中声明的资源均能在 zip 包内找到，没有发现孤儿引用。</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card section hidden" id="publishSection">
+            <div class="card-title-row">
+              <div>
+                <h2 class="card-title">补充发布信息</h2>
+                <div class="card-desc">系统已经识别出大部分技术字段。现在只需要你补少量业务信息，就可以完成正式发布。</div>
+              </div>
+              <div class="tag blue">待确认发布</div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label>目标游戏</label>
+                <div class="game-options">
+                  <div class="game-option active" data-game="Sei Runner 主游戏">
+                    <strong>Sei Runner 主游戏</strong>
+                    <span>gameId: 12 · 当前线上版本 1.1.4 · 推荐目标</span>
+                  </div>
+                  <div class="game-option" data-game="Sei Runner 测试分支">
+                    <strong>Sei Runner 测试分支</strong>
+                    <span>gameId: 19 · 用于联调和冒烟测试</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>发布版本号</label>
+                <input id="versionField" type="text" value="1.2.0" />
+              </div>
+
+              <div class="field">
+                <label>文件来源</label>
+                <input id="fileNameField" type="text" value="sei-runner-1.2.0.zip" readonly />
+              </div>
+
+              <div class="field full">
+                <label>更新日志</label>
+                <textarea id="changelogField">1. 重构支付回调逻辑，修复偶发重复扣款提示。
+2. 优化首屏资源加载顺序，冷启动时间下降约 18%。
+3. 调整手柄按钮映射，补齐简体中文文案。</textarea>
+              </div>
+
+              <div class="field full">
+                <div class="switch-row">
+                  <div class="switch-copy">
+                    <strong>强制更新</strong>
+                    <span>开启后，客户端必须升级到该版本才能继续进入游戏。</span>
+                  </div>
+                  <div class="switch" id="forceSwitch" aria-label="强制更新开关"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card section hidden" id="successSection">
+            <div class="success-wrap">
+              <div class="success-panel">
+                <div class="success-badge">✓</div>
+                <h2>版本发布成功</h2>
+                <p>系统已将包从临时预检状态转为正式版本记录，并写入哈希、包大小、解压目录与发布元信息。这个页面刻意做成“识别后确认”，避免开发者把普通上传误当成最终发布。</p>
+                <div class="actions-row">
+                  <button class="btn btn-primary" id="viewListBtn">查看版本列表</button>
+                  <button class="btn" id="continueBtn">继续上传新版本</button>
+                </div>
+                <div class="version-bar">
+                  <div class="version-stat">
+                    <span>目标游戏</span>
+                    <strong id="successGame">Sei Runner 主游戏</strong>
+                  </div>
+                  <div class="version-stat">
+                    <span>发布版本</span>
+                    <strong id="successVersion">1.2.0</strong>
+                  </div>
+                  <div class="version-stat">
+                    <span>发布状态</span>
+                    <strong id="successStatus">ready</strong>
+                  </div>
+                  <div class="version-stat">
+                    <span>包哈希</span>
+                    <strong id="successSha">b142f1...0cd9</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="card sidebar">
+          <div class="section">
+            <h2 class="side-title">发布摘要</h2>
+            <div class="side-list">
+              <div class="side-row">
+                <span>文件名</span>
+                <strong id="sideFileName">未选择文件</strong>
+              </div>
+              <div class="side-row">
+                <span>当前状态</span>
+                <strong id="sideStatus">等待上传</strong>
+              </div>
+              <div class="side-row">
+                <span>manifest 版本</span>
+                <strong id="sideVersion">-</strong>
+              </div>
+              <div class="side-row">
+                <span>目标游戏</span>
+                <strong id="sideGame">Sei Runner 主游戏</strong>
+              </div>
+              <div class="side-row">
+                <span>强制更新</span>
+                <strong id="sideForce">否</strong>
+              </div>
+              <div class="side-row">
+                <span>校验摘要</span>
+                <strong id="sideValidation">等待识别</strong>
+              </div>
+            </div>
+
+            <div class="side-divider"></div>
+
+            <div class="side-price">
+              <span>当前流程</span>
+              <strong id="sideFlow">预检</strong>
+            </div>
+
+            <div class="side-stack">
+              <button class="btn" id="sidebarInspectBtn">开始识别</button>
+              <button class="btn btn-primary" id="publishBtn" disabled>确认发布</button>
+            </div>
+
+            <div class="side-note">这个侧栏刻意参考了“配置页右侧摘要”的产品结构，把关键决定压缩到一个稳定区域里，便于开发者在长页面中持续确认当前状态。</div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function createDefaultPackageInfo() {
+      return {
+        name: "Sei Runner",
+        version: "1.2.0",
+        entry: "dist/index.js",
+        assetsCount: 18,
+        permissions: "storage, clipboard",
+        window: "1280 × 720",
+        sha: "b142f18fdc0a1fbe51fd6b7d774fee90c91a8d77e0cd9",
+        size: "5.2 MB",
+        fileName: "sei-runner-1.2.0.zip"
+      };
+    }
+
+    const state = {
+      stage: "idle",
+      selectedGame: "Sei Runner 主游戏",
+      forceUpdate: false,
+      inspectReady: false,
+      packageInfo: createDefaultPackageInfo()
+    };
+
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInput = document.getElementById("fileInput");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressLabel = document.getElementById("progressLabel");
+
+    const summarySection = document.getElementById("summarySection");
+    const validationSection = document.getElementById("validationSection");
+    const publishSection = document.getElementById("publishSection");
+    const successSection = document.getElementById("successSection");
+
+    const publishBtn = document.getElementById("publishBtn");
+    const sidebarInspectBtn = document.getElementById("sidebarInspectBtn");
+    const forceSwitch = document.getElementById("forceSwitch");
+
+    function setStepState(stage) {
+      const upload = document.getElementById("step-upload");
+      const review = document.getElementById("step-review");
+      const finish = document.getElementById("step-finish");
+      [upload, review, finish].forEach((el) => {
+        el.classList.remove("active", "done");
+      });
+
+      if (stage === "idle" || stage === "inspecting") {
+        upload.classList.add("active");
+      }
+      if (stage === "ready") {
+        upload.classList.add("done");
+        review.classList.add("active");
+      }
+      if (stage === "published") {
+        upload.classList.add("done");
+        review.classList.add("done");
+        finish.classList.add("active");
+      }
+    }
+
+    function updateSidebar() {
+      document.getElementById("sideFileName").textContent = state.packageInfo.fileName || "未选择文件";
+      document.getElementById("sideVersion").textContent = state.inspectReady ? state.packageInfo.version : "-";
+      document.getElementById("sideGame").textContent = state.selectedGame;
+      document.getElementById("sideForce").textContent = state.forceUpdate ? "是" : "否";
+
+      if (state.stage === "idle") {
+        document.getElementById("sideStatus").textContent = "等待上传";
+        document.getElementById("sideValidation").textContent = "等待识别";
+        document.getElementById("sideFlow").textContent = "预检";
+      } else if (state.stage === "inspecting") {
+        document.getElementById("sideStatus").textContent = "识别中";
+        document.getElementById("sideValidation").textContent = "正在检查 manifest / entry / assets";
+        document.getElementById("sideFlow").textContent = "解析";
+      } else if (state.stage === "ready") {
+        document.getElementById("sideStatus").textContent = "可发布";
+        document.getElementById("sideValidation").textContent = "5/5 项通过";
+        document.getElementById("sideFlow").textContent = "确认";
+      } else if (state.stage === "published") {
+        document.getElementById("sideStatus").textContent = "发布成功";
+        document.getElementById("sideValidation").textContent = "版本已入库";
+        document.getElementById("sideFlow").textContent = "完成";
+      }
+
+      publishBtn.disabled = state.stage !== "ready";
+      sidebarInspectBtn.disabled = state.stage === "inspecting";
+    }
+
+    function populateRecognizedData() {
+      document.getElementById("manifestName").textContent = state.packageInfo.name;
+      document.getElementById("manifestVersion").textContent = state.packageInfo.version;
+      document.getElementById("manifestEntry").textContent = state.packageInfo.entry;
+      document.getElementById("manifestAssets").textContent = state.packageInfo.assetsCount + " 个文件";
+      document.getElementById("manifestPermissions").textContent = state.packageInfo.permissions;
+      document.getElementById("manifestWindow").textContent = state.packageInfo.window;
+      document.getElementById("manifestSha").textContent = shortHash(state.packageInfo.sha);
+      document.getElementById("manifestSize").textContent = state.packageInfo.size;
+      document.getElementById("validationVersion").textContent = state.packageInfo.version;
+      document.getElementById("validationEntry").textContent = state.packageInfo.entry;
+      document.getElementById("versionField").value = state.packageInfo.version;
+      document.getElementById("fileNameField").value = state.packageInfo.fileName;
+    }
+
+    function shortHash(hash) {
+      if (!hash || hash.length < 14) return hash || "-";
+      return hash.slice(0, 6) + "..." + hash.slice(-6);
+    }
+
+    function setSectionsVisible(ready, published) {
+      summarySection.classList.toggle("hidden", !ready);
+      validationSection.classList.toggle("hidden", !ready);
+      publishSection.classList.toggle("hidden", !ready || published);
+      successSection.classList.toggle("hidden", !published);
+    }
+
+    function simulateInspect(fileName) {
+      state.stage = "inspecting";
+      state.inspectReady = false;
+      state.packageInfo.fileName = fileName || state.packageInfo.fileName;
+      progressWrap.classList.add("visible");
+      progressFill.style.width = "0%";
+      progressPercent.textContent = "0%";
+      progressLabel.textContent = "正在上传并分析包内容...";
+      setSectionsVisible(false, false);
+      setStepState(state.stage);
+      updateSidebar();
+
+      const phases = [
+        { percent: 24, label: "正在快速检查 zip 格式与体积..." },
+        { percent: 48, label: "正在解析 manifest.json..." },
+        { percent: 72, label: "正在校验入口文件与 shell.html..." },
+        { percent: 91, label: "正在对账 assets 引用..." },
+        { percent: 100, label: "识别完成，可以确认发布" }
+      ];
+
+      phases.forEach((item, index) => {
+        setTimeout(() => {
+          progressFill.style.width = item.percent + "%";
+          progressPercent.textContent = item.percent + "%";
+          progressLabel.textContent = item.label;
+        }, 420 * (index + 1));
+      });
+
+      setTimeout(() => {
+        state.stage = "ready";
+        state.inspectReady = true;
+        populateRecognizedData();
+        setSectionsVisible(true, false);
+        setStepState(state.stage);
+        updateSidebar();
+      }, 2500);
+    }
+
+    function publishVersion() {
+      if (state.stage !== "ready") return;
+      state.stage = "published";
+      setSectionsVisible(true, true);
+      setStepState(state.stage);
+      updateSidebar();
+
+      document.getElementById("successGame").textContent = state.selectedGame;
+      document.getElementById("successVersion").textContent = document.getElementById("versionField").value || state.packageInfo.version;
+      document.getElementById("successStatus").textContent = state.forceUpdate ? "ready / force update" : "ready";
+      document.getElementById("successSha").textContent = shortHash(state.packageInfo.sha);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function resetDemo() {
+      state.stage = "idle";
+      state.inspectReady = false;
+      state.selectedGame = "Sei Runner 主游戏";
+      state.forceUpdate = false;
+      state.packageInfo = createDefaultPackageInfo();
+      state.packageInfo.fileName = "未选择文件";
+
+      progressWrap.classList.remove("visible");
+      progressFill.style.width = "0%";
+      progressPercent.textContent = "0%";
+      progressLabel.textContent = "正在上传并分析包内容...";
+
+      forceSwitch.classList.remove("on");
+      document.querySelectorAll(".game-option").forEach((el, index) => {
+        el.classList.toggle("active", index === 0);
+      });
+
+      document.getElementById("versionField").value = "1.2.0";
+      document.getElementById("fileNameField").value = "sei-runner-1.2.0.zip";
+      document.getElementById("changelogField").value = "1. 重构支付回调逻辑，修复偶发重复扣款提示。\n2. 优化首屏资源加载顺序，冷启动时间下降约 18%。\n3. 调整手柄按钮映射，补齐简体中文文案。";
+
+      setSectionsVisible(false, false);
+      setStepState(state.stage);
+      updateSidebar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("pickFileBtn").addEventListener("click", () => fileInput.click());
+    document.getElementById("demoFileBtn").addEventListener("click", () => simulateInspect("sei-runner-1.2.0.zip"));
+    document.getElementById("heroPrimary").addEventListener("click", () => simulateInspect("sei-runner-1.2.0.zip"));
+    document.getElementById("heroReset").addEventListener("click", resetDemo);
+    document.getElementById("continueBtn").addEventListener("click", resetDemo);
+    document.getElementById("publishBtn").addEventListener("click", publishVersion);
+    document.getElementById("sidebarInspectBtn").addEventListener("click", () => simulateInspect("sei-runner-1.2.0.zip"));
+    document.getElementById("viewListBtn").addEventListener("click", () => {
+      alert("演示稿只展示上传发布台。真实产品中这里会跳转到版本列表页。");
+    });
+
+    fileInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      state.packageInfo.fileName = file.name;
+      simulateInspect(file.name);
+    });
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      uploadZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadZone.classList.add("dragging");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      uploadZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadZone.classList.remove("dragging");
+      });
+    });
+
+    uploadZone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file) return;
+      state.packageInfo.fileName = file.name;
+      simulateInspect(file.name);
+    });
+
+    document.querySelectorAll(".game-option").forEach((option) => {
+      option.addEventListener("click", () => {
+        document.querySelectorAll(".game-option").forEach((el) => el.classList.remove("active"));
+        option.classList.add("active");
+        state.selectedGame = option.dataset.game;
+        updateSidebar();
+      });
+    });
+
+    forceSwitch.addEventListener("click", () => {
+      state.forceUpdate = !state.forceUpdate;
+      forceSwitch.classList.toggle("on", state.forceUpdate);
+      updateSidebar();
+    });
+
+    document.getElementById("versionField").addEventListener("input", (event) => {
+      state.packageInfo.version = event.target.value || "1.2.0";
+      document.getElementById("manifestVersion").textContent = state.packageInfo.version;
+      document.getElementById("validationVersion").textContent = state.packageInfo.version;
+      updateSidebar();
+    });
+
+    resetDemo();
+  </script>
+</body>
+</html>

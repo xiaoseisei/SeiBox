@@ -111,16 +111,23 @@ class _HeroPanel extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(28),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            scheme.surfaceContainerHighest,
+            scheme.surfaceContainerHighest.withValues(alpha: 0.96),
             scheme.surface,
           ],
         ),
-        border: Border.all(color: scheme.outline),
+        border: Border.all(color: scheme.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -128,7 +135,7 @@ class _HeroPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               child: SizedBox(
                 height: 180,
                 width: double.infinity,
@@ -192,7 +199,7 @@ class _HeroPanel extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -202,15 +209,15 @@ class _HeroPanel extends StatelessWidget {
                   icon: Icons.star_rounded,
                 ),
                 _InfoChip(
-                  label: '标签 ${page.detail.tags.length} 个',
+                  label: page.sectionTitle == null ? '默认推荐区' : page.sectionTitle!,
                   icon: Icons.sell_outlined,
                 ),
                 _InfoChip(
-                  label: page.recentGame == null ? '暂无最近游玩' : '最近游玩',
+                  label: page.recentGame == null ? '暂无最近游玩' : '最近游玩 ${page.recentGame!.lastPlayedAt}',
                   icon: Icons.history,
                 ),
                 _InfoChip(
-                  label: page.detail.supportsInstantLaunch ? '壳页先行' : '待下载启动',
+                  label: page.detail.supportsInstantLaunch ? '即开即玩' : '待下载启动',
                   icon: Icons.cloud_outlined,
                 ),
               ],
@@ -236,6 +243,8 @@ class _LaunchPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recentGame = page.recentGame;
+    final hasRecentGame = recentGame != null;
+    final scheme = Theme.of(context).colorScheme;
 
     return Card(
       child: Padding(
@@ -243,10 +252,22 @@ class _LaunchPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('启动入口', style: Theme.of(context).textTheme.titleLarge),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '启动入口',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text('先看详情，再进入启动页', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              '先看详情，再进入启动页。启动页会把会话信息、资源状态和 WebView 入口交代清楚。',
+              '启动页会把会话信息、资源状态和 WebView 入口交代清楚，用户点下去前就知道接下来会发生什么。',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -262,7 +283,7 @@ class _LaunchPanel extends StatelessWidget {
                 if (onContinue != null) ...[
                   const SizedBox(width: 12),
                   Expanded(
-                  child: OutlinedButton.icon(
+                    child: OutlinedButton.icon(
                       onPressed: onContinue,
                       icon: const Icon(Icons.history),
                       label: const Text('继续上次进度'),
@@ -271,10 +292,16 @@ class _LaunchPanel extends StatelessWidget {
                 ],
               ],
             ),
-            if (recentGame != null) ...[
+            if (hasRecentGame) ...[
               const SizedBox(height: 12),
               Text(
                 '最近一次打开：${recentGame.lastPlayedAt}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ] else ...[
+              const SizedBox(height: 12),
+              Text(
+                '当前还没有最近记录，启动后这里会变成继续入口。',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -298,6 +325,7 @@ class _LaunchFlowPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final launchUri = Uri.tryParse(page.detail.shellUrl);
     final hostText = launchUri?.host.isNotEmpty == true ? launchUri!.host : page.detail.shellUrl;
+    final scheme = Theme.of(context).colorScheme;
 
     return Card(
       child: Padding(
@@ -305,7 +333,19 @@ class _LaunchFlowPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('启动链路', style: Theme.of(context).textTheme.titleLarge),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: scheme.secondary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '启动链路',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text('把“看见游戏 -> 进入游戏”讲清楚', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             _FlowStep(
               index: '1',
@@ -313,7 +353,7 @@ class _LaunchFlowPanel extends StatelessWidget {
               description: '先确认游戏介绍、标签和最近进度。',
             ),
             const SizedBox(height: 10),
-              _FlowStep(
+            _FlowStep(
               index: '2',
               title: '准备会话',
               description: '启动器会向后端请求 shellUrl、manifestUrl、sessionId 和资源信息。',
@@ -329,9 +369,9 @@ class _LaunchFlowPanel extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: scheme.surfaceContainerHighest.withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
+                border: Border.all(color: scheme.outlineVariant),
               ),
               child: Text('目标地址：$hostText'),
             ),
@@ -360,6 +400,7 @@ class _DetailsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary = page.summary;
     final tags = page.detail.tags.isNotEmpty ? page.detail.tags : summary?.tags ?? const <String>[];
+    final scheme = Theme.of(context).colorScheme;
 
     return Card(
       child: Padding(
@@ -367,7 +408,19 @@ class _DetailsPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('游戏介绍', style: Theme.of(context).textTheme.titleLarge),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.09),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '游戏介绍',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text('信息层级保持清楚，别只堆字段', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(page.detail.description, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 12),
@@ -391,8 +444,8 @@ class _DetailsPanel extends StatelessWidget {
             const SizedBox(height: 8),
             _DetailRow(
               icon: Icons.bolt_outlined,
-              label: '即开即玩',
-              value: page.detail.supportsInstantLaunch ? '支持' : '不支持',
+              label: '入口模式',
+              value: page.detail.startupStyle,
             ),
             const SizedBox(height: 8),
             _DetailRow(
@@ -509,6 +562,7 @@ class _RecommendationPanel extends StatelessWidget {
     if (recommendations.isEmpty) {
       return const SizedBox.shrink();
     }
+    final scheme = Theme.of(context).colorScheme;
 
     return Card(
       child: Padding(
@@ -516,7 +570,19 @@ class _RecommendationPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('同类推荐', style: Theme.of(context).textTheme.titleLarge),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: scheme.tertiary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '同类推荐',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text('让详情页不只是说明页', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             SizedBox(
               height: 156,
@@ -552,6 +618,11 @@ class _RecommendationPanel extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               const Spacer(),
+                              Text(
+                                '评分 ${game.score.toStringAsFixed(1)}',
+                                style: Theme.of(context).textTheme.labelMedium,
+                              ),
+                              const SizedBox(height: 8),
                               Wrap(
                                 spacing: 6,
                                 runSpacing: 6,

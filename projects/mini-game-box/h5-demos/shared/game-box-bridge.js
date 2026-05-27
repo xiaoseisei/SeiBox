@@ -1,12 +1,13 @@
 /**
- * GameBox Bridge — 游戏盒子 JS Bridge 接口层
+ * GameBox bridge for H5 demos.
  *
- * 双层策略:
- *   1. WebView 环境: 优先调用 window.GameBoxBridge；如果 Flutter 只暴露
- *      MiniBoxBridge JavaScriptChannel，则在这里封装 Promise 请求/响应。
- *   2. 独立浏览器环境: 降级为 localStorage 模拟, 方便 H5 开发时独立调试
+ * Runtime strategy:
+ * 1. Flutter WebView with `window.GameBoxBridge` exposed by JS channel.
+ * 2. Flutter WebView with `window.MiniBoxBridge` exposed by JS channel.
+ * 3. Plain browser mode uses direct HTTP calls to the backend.
  *
- * 所有 H5 游戏统一通过此文件与盒子通信, 不直接操作 localStorage 或网络请求
+ * Browser mode is intentionally backend-backed now, so purchases and saves
+ * can be persisted even outside Flutter.
  */
 
 (function () {
@@ -14,11 +15,319 @@
 
   var requestSeq = 0;
   var pendingRequests = {};
+  var browserStoragePrefix = 'gamebox_browser_';
 
-  // --- Flutter JavaScriptChannel Promise 封装 ---
-  // webview_flutter 的 JavaScriptChannel 只有 postMessage，没有返回值；
-  // 因此这里用 requestId 把每次调用和 Flutter 回包对应起来。
-  const NativeChannelBridge = {
+  function storageGet(key) {
+    try {
+      return window.localStorage.getItem(browserStoragePrefix + key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      window.localStorage.setItem(browserStoragePrefix + key, value);
+    } catch (error) {
+      // Ignore storage failures and keep the network flow working.
+    }
+  }
+
+  function storageRemove(key) {
+    try {
+      window.localStorage.removeItem(browserStoragePrefix + key);
+    } catch (error) {
+      // Ignore storage failures.
+    }
+  }
+
+  function unwrapEnvelope(payload) {
+    if (payload && typeof payload === 'object' &&
+        Object.prototype.hasOwnProperty.call(payload, 'data')) {
+      return payload.data;
+    }
+    return payload;
+  }
+
+  function safeJsonParse(text) {
+    if (!text) {
+      return null;
+    }
+    return JSON.parse(text);
+  }
+
+  function parseSavePayload(payload) {
+    if (payload == null) {
+      return null;
+    }
+    if (typeof payload !== 'string') {
+      return payload;
+    }
+    try {
+      return JSON.parse(payload);
+    } catch (error) {
+      return payload;
+    }
+  }
+
+  function buildBridgeError(payload, statusCode) {
+    var error = payload && typeof payload === 'object' ? payload.error : null;
+    if (error && typeof error === 'object') {
+      return {
+        code: error.code ? String(error.code) : 'BRIDGE_CALL_FAILED',
+        message: error.message ? String(error.message) : 'Request to backend failed',
+        retryable: error.retryable === true,
+        status: statusCode,
+        latest: payload.latest || null,
+      };
+    }
+
+    return {
+      code: 'HTTP_' + statusCode,
+      message: 'Request to backend failed',
+      retryable: statusCode >= 500,
+      status: statusCode,
+    };
+  }
+
+  function resolveApiBaseUrl() {
+    var explicit = null;
+    try {
+      explicit = new URLSearchParams(window.location.search).get('apiBaseUrl');
+    } catch (error) {
+      explicit = null;
+    }
+    if (explicit) {
+      return explicit.replace(/\/$/, '');
+    }
+
+    var storedBase = storageGet('api_base_url');
+    if (storedBase) {
+      return storedBase.replace(/\/$/, '');
+    }
+
+    if (window.GameBoxApiBaseUrl) {
+      return String(window.GameBoxApiBaseUrl).replace(/\/$/, '');
+    }
+
+    if (
+      window.location &&
+      /^https?:$/.test(window.location.protocol) &&
+      window.location.origin &&
+      window.location.origin !== 'null'
+    ) {
+      return window.location.origin.replace(/\/$/, '');
+    }
+
+    return 'http://127.0.0.1:8080';
+  }
+
+  function resolveManifestUrl(gameId, explicitManifestUrl) {
+    if (explicitManifestUrl) {
+      return explicitManifestUrl;
+    }
+
+    return resolveApiBaseUrl() + '/api/files/games/' + encodeURIComponent(String(gameId || 1)) + '/manifest';
+  }
+
+  function requestJson(method, path, body, options) {
+    var normalizedOptions = options || {};
+    var requiresAuth = normalizedOptions.auth !== false;
+    var retryOnUnauthorized = normalizedOptions.retryOnUnauthorized !== false;
+
+    function sendOnce() {
+      var headers = {
+        'Content-Type': 'application/json',
+      };
+
+      if (requiresAuth) {
+        var token = storageGet('auth_token');
+        if (token) {
+          headers.Authorization = 'Bearer ' + token;
+        }
+      }
+
+      var requestInit = {
+        method: method,
+        headers: headers,
+        credentials: 'omit',
+      };
+
+      if (body !== undefined && body !== null && method.toUpperCase() !== 'GET') {
+        requestInit.body = typeof body === 'string' ? body : JSON.stringify(body);
+      }
+
+      return fetch(resolveApiBaseUrl() + path, requestInit).then(function (response) {
+        return response.text().then(function (text) {
+          var payload = null;
+          if (text) {
+            payload = safeJsonParse(text);
+          }
+          if (!response.ok) {
+            throw buildBridgeError(payload, response.status);
+          }
+          return payload;
+        }).catch(function (parseError) {
+          if (!response.ok) {
+            throw buildBridgeError(null, response.status);
+          }
+          throw parseError;
+        });
+      });
+    }
+
+    return sendOnce().catch(function (error) {
+      if (requiresAuth && retryOnUnauthorized && error && error.status === 401) {
+        storageRemove('auth_token');
+        return getToken().then(function () {
+          return requestJson(method, path, body, {
+            auth: requiresAuth,
+            retryOnUnauthorized: false,
+          });
+        });
+      }
+      throw error;
+    });
+  }
+
+  function getToken() {
+    var cachedToken = storageGet('auth_token');
+    if (cachedToken) {
+      return Promise.resolve(cachedToken);
+    }
+
+    return requestJson('POST', '/api/auth/login', {
+      username: 'demo',
+      password: '123456',
+    }, {
+      auth: false,
+      retryOnUnauthorized: false,
+    }).then(function (payload) {
+      var login = unwrapEnvelope(payload) || {};
+      var token = login.token || '';
+      if (!token) {
+        throw {
+          code: 'AUTH_TOKEN_MISSING',
+          message: 'Backend login did not return a token',
+          retryable: false,
+        };
+      }
+      storageSet('auth_token', token);
+      return token;
+    });
+  }
+
+  function loadBrowserProgress(gameId) {
+    return Promise.all([
+      requestJson('GET', '/api/profile/me', null, {
+        auth: true,
+        retryOnUnauthorized: true,
+      }),
+      requestJson('GET', '/api/saves/' + encodeURIComponent(gameId), null, {
+        auth: true,
+        retryOnUnauthorized: true,
+      }),
+    ]).then(function (results) {
+      var profile = unwrapEnvelope(results[0]) || {};
+      var snapshot = unwrapEnvelope(results[1]);
+      var walletBalance = profile.walletBalanceFen || 0;
+
+      if (!snapshot || !snapshot.payload) {
+        return {
+          walletBalance: walletBalance,
+          inventory: [],
+          lastOrderNo: '',
+          paymentState: '暂无云存档',
+          saveVersion: 0,
+        };
+      }
+
+      var payload = parseSavePayload(snapshot.payload);
+      if (payload && typeof payload === 'object') {
+        if (typeof payload.walletBalance === 'undefined') {
+          payload.walletBalance = walletBalance;
+        }
+        if (typeof payload.inventory === 'undefined') {
+          payload.inventory = [];
+        }
+        if (typeof payload.lastOrderNo === 'undefined') {
+          payload.lastOrderNo = '';
+        }
+        if (typeof payload.paymentState === 'undefined') {
+          payload.paymentState = '已读取云存档';
+        }
+        payload.saveVersion = snapshot.saveVersion || payload.saveVersion || 0;
+        return payload;
+      }
+
+      return {
+        walletBalance: walletBalance,
+        inventory: [],
+        lastOrderNo: '',
+        paymentState: '已读取云存档',
+        saveVersion: snapshot.saveVersion || 0,
+      };
+    }).catch(function (error) {
+      if (error && error.status === 404) {
+        return {
+          walletBalance: 0,
+          inventory: [],
+          lastOrderNo: '',
+          paymentState: '暂无云存档',
+          saveVersion: 0,
+        };
+      }
+      throw error;
+    });
+  }
+
+  function saveBrowserProgress(gameId, data) {
+    var payload = typeof data === 'string' ? data : JSON.stringify(data || {});
+    var nextVersion = 1;
+
+    return requestJson('GET', '/api/saves/' + encodeURIComponent(gameId), null, {
+      auth: true,
+      retryOnUnauthorized: true,
+    }).then(function (response) {
+      var existing = unwrapEnvelope(response);
+      if (existing && existing.saveVersion) {
+        nextVersion = Number(existing.saveVersion) + 1;
+      }
+
+      return requestJson('POST', '/api/saves/' + encodeURIComponent(gameId), {
+        saveVersion: nextVersion,
+        deviceId: storageGet('device_id') || ('browser-' + Date.now()),
+        payload: payload,
+      }, {
+        auth: true,
+        retryOnUnauthorized: true,
+      });
+    }).then(function (response) {
+      var saved = unwrapEnvelope(response) || {};
+      return {
+        success: true,
+        version: saved.saveVersion || nextVersion,
+      };
+    });
+  }
+
+  function browserInventoryKey(gameId) {
+    return 'inventory_' + gameId;
+  }
+
+  function readJsonList(key) {
+    try {
+      return JSON.parse(storageGet(key) || '[]');
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeJsonList(key, value) {
+    storageSet(key, JSON.stringify(value));
+  }
+
+  var NativeChannelBridge = {
     call: function (method, args) {
       return new Promise(function (resolve, reject) {
         if (!window.MiniBoxBridge || typeof window.MiniBoxBridge.postMessage !== 'function') {
@@ -100,96 +409,70 @@
     }
   };
 
-  const resolveRuntimeBridge = function () {
-    if (typeof window.GameBoxBridge !== 'undefined') {
-      return window.GameBoxBridge;
-    }
-    if (typeof window.MiniBoxBridge !== 'undefined') {
-      return NativeChannelBridge;
-    }
-    return MockBridge;
-  };
-
-  const runtimeLabel = function () {
-    if (typeof window.GameBoxBridge !== 'undefined') return 'Flutter WebView (GameBoxBridge)';
-    if (typeof window.MiniBoxBridge !== 'undefined') return 'Flutter WebView (MiniBoxBridge)';
-    return '独立浏览器 (Mock)';
-  };
-
-  // --- Mock 实现 (独立浏览器调试用) ---
-  const MockBridge = {
-    _storage: {
-      get: function (key) {
-        try {
-          return JSON.parse(localStorage.getItem('gamebox_' + key));
-        } catch (e) {
-          return null;
-        }
-      },
-      set: function (key, value) {
-        localStorage.setItem('gamebox_' + key, JSON.stringify(value));
-      },
-    },
-
-    /** 获取登录 Token (mock 返回固定值) */
+  var BrowserHttpBridge = {
     getToken: function () {
-      return Promise.resolve('mock_token_dev_' + Date.now());
+      return getToken();
     },
 
-    /** 读取存档 */
     loadProgress: function (gameId) {
-      var data = this._storage.get('save_' + gameId);
-      console.log('[MockBridge] loadProgress gameId=' + gameId, data);
-      return Promise.resolve(data || null);
+      return loadBrowserProgress(gameId);
     },
 
-    /** 保存存档 */
     saveProgress: function (gameId, data) {
-      data._savedAt = new Date().toISOString();
-      data._saveVersion = (this._storage.get('save_' + gameId) || {})._saveVersion || 0;
-      data._saveVersion += 1;
-      this._storage.set('save_' + gameId, data);
-      console.log('[MockBridge] saveProgress gameId=' + gameId, data);
-      return Promise.resolve({ success: true, version: data._saveVersion });
+      return saveBrowserProgress(gameId, data);
     },
 
-    /** 创建内购订单 → 返回 orderNo */
     createPurchaseOrder: function (gameId, skuId) {
-      var orderNo = 'MOCK_ORDER_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      console.log('[MockBridge] createPurchaseOrder gameId=' + gameId + ' skuId=' + skuId + ' orderNo=' + orderNo);
-      return Promise.resolve(orderNo);
+      return requestJson('POST', '/api/iap/order', {
+        gameId: gameId,
+        skuId: skuId,
+      }, {
+        auth: true,
+        retryOnUnauthorized: true,
+      }).then(function (response) {
+        var order = unwrapEnvelope(response) || {};
+        if (!order.orderNo) {
+          throw {
+            code: 'ORDER_RESPONSE_INVALID',
+            message: 'Backend did not return an order number',
+            retryable: false,
+          };
+        }
+        return order.orderNo;
+      });
     },
 
-    /** 支付订单 → 返回成功/失败 */
     pay: function (orderNo) {
-      console.log('[MockBridge] pay orderNo=' + orderNo);
-      // mock 流程默认稳定成功，方便本地和浏览器自测时复现完整闭环
-      return Promise.resolve(true);
+      return requestJson('POST', '/api/iap/order/' + encodeURIComponent(orderNo) + '/pay', null, {
+        auth: true,
+        retryOnUnauthorized: true,
+      }).then(function (response) {
+        var order = unwrapEnvelope(response) || {};
+        return order.status === 'PAID';
+      });
     },
 
-    /** 确认发货 → 返回道具配置 */
     deliver: function (orderNo) {
-      console.log('[MockBridge] deliver orderNo=' + orderNo);
-      return Promise.resolve({ delivered: true, orderNo: orderNo, deliveredAt: new Date().toISOString() });
+      return Promise.resolve({
+        delivered: true,
+        orderNo: orderNo,
+        deliveredAt: new Date().toISOString(),
+      });
     },
 
-    /** 获取道具库存 (mock 返回空) */
     getInventory: function (gameId) {
-      var inv = this._storage.get('inventory_' + gameId) || [];
-      return Promise.resolve(inv);
+      return Promise.resolve(readJsonList(browserInventoryKey(gameId)));
     },
 
-    /** 添加到道具库存 (mock) */
     addToInventory: function (gameId, item) {
-      var inv = this._storage.get('inventory_' + gameId) || [];
-      inv.push(Object.assign({}, item, { obtainedAt: new Date().toISOString() }));
-      this._storage.set('inventory_' + gameId, inv);
-      return Promise.resolve(inv);
+      var inventory = readJsonList(browserInventoryKey(gameId));
+      inventory.push(Object.assign({}, item, { obtainedAt: new Date().toISOString() }));
+      writeJsonList(browserInventoryKey(gameId), inventory);
+      return Promise.resolve(inventory);
     },
 
-    /** 分享到社区 (mock) */
     shareToCommunity: function (title, content, imageUrl) {
-      var shares = this._storage.get('shared_posts') || [];
+      var shares = readJsonList('shared_posts');
       var entry = {
         title: title,
         content: content,
@@ -197,14 +480,33 @@
         sharedAt: new Date().toISOString(),
       };
       shares.push(entry);
-      this._storage.set('shared_posts', shares);
-      console.log('[MockBridge] shareToCommunity', entry);
+      writeJsonList('shared_posts', shares);
       return Promise.resolve(entry);
     },
   };
 
-  // --- 统一对外接口 ---
-  // 所有 H5 游戏代码中只使用 window.GameBoxBridgeAPI, 不关心底层是真是 mock
+  function resolveRuntimeBridge() {
+    if (typeof window.GameBoxBridge !== 'undefined') {
+      return window.GameBoxBridge;
+    }
+    if (typeof window.MiniBoxBridge !== 'undefined') {
+      return NativeChannelBridge;
+    }
+    return BrowserHttpBridge;
+  }
+
+  function runtimeLabel() {
+    if (typeof window.GameBoxBridge !== 'undefined') return 'Flutter WebView (GameBoxBridge)';
+    if (typeof window.MiniBoxBridge !== 'undefined') return 'Flutter WebView (MiniBoxBridge)';
+    return 'Browser HTTP backend bridge';
+  }
+
+  window.GameBoxBridgeHelpers = {
+    resolveApiBaseUrl: resolveApiBaseUrl,
+    resolveManifestUrl: resolveManifestUrl,
+    runtimeLabel: runtimeLabel,
+  };
+
   window.GameBoxBridgeAPI = {
     getToken: function () {
       return resolveRuntimeBridge().getToken();
@@ -234,16 +536,14 @@
       return resolveRuntimeBridge().getInventory(gameId);
     },
 
-    /** 添加道具到库存 (mock) */
     addToInventory: function (gameId, item) {
       return resolveRuntimeBridge().addToInventory(gameId, item);
     },
 
-    /** 分享到社区 (H5 游戏内调用, mock 模式弹出确认) */
     shareToCommunity: function (title, content, imageUrl) {
       return resolveRuntimeBridge().shareToCommunity(title, content, imageUrl);
     },
   };
 
-  console.log('[GameBoxBridge] 已初始化, 运行环境: ' + runtimeLabel());
+  console.log('[GameBoxBridge] initialized, runtime: ' + runtimeLabel());
 })();

@@ -95,10 +95,15 @@ class AuthSessionNotifier extends Notifier<AuthSessionState> {
         errorMessage: null,
       );
     } catch (error) {
+      final message = error is String
+          ? error
+          : error is Exception
+              ? error.toString().replaceFirst('Exception: ', '')
+              : error.toString();
       state = state.copyWith(
         isLoading: false,
         isAuthenticated: false,
-        errorMessage: error.toString(),
+        errorMessage: message,
         clearToken: true,
       );
       rethrow;
@@ -110,7 +115,7 @@ class AuthSessionNotifier extends Notifier<AuthSessionState> {
   }
 
   void handleUnauthorized() {
-    state = AuthSessionState(
+    state = const AuthSessionState(
       isLoading: false,
       isAuthenticated: false,
       token: null,

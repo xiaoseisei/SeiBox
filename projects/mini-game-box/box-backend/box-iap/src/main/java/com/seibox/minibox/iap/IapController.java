@@ -31,12 +31,31 @@ public class IapController {
         try {
             return ResponseEntity.ok(ApiResponse.ok(iapService.pay(CurrentUserContext.getUserId(), orderNo)));
         } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+            String code = ex.getMessage() == null ? "UNKNOWN_ERROR" : ex.getMessage();
+            return ResponseEntity.status(resolveHttpStatus(code)).body(Map.of(
                 "error", Map.of(
-                    "code", "ORDER_ALREADY_PAID",
-                    "message", "Order has already been paid"
+                    "code", code,
+                    "message", errorMessage(code)
                 )
             ));
         }
+    }
+
+    private HttpStatus resolveHttpStatus(String code) {
+        return switch (code) {
+            case "ORDER_ALREADY_PAID", "INSUFFICIENT_WALLET_BALANCE" -> HttpStatus.CONFLICT;
+            case "ORDER_NOT_FOUND", "USER_NOT_FOUND" -> HttpStatus.NOT_FOUND;
+            default -> HttpStatus.BAD_REQUEST;
+        };
+    }
+
+    private String errorMessage(String code) {
+        return switch (code) {
+            case "ORDER_ALREADY_PAID" -> "Order has already been paid";
+            case "INSUFFICIENT_WALLET_BALANCE" -> "Wallet balance is not enough";
+            case "ORDER_NOT_FOUND" -> "Order does not exist";
+            case "USER_NOT_FOUND" -> "User does not exist";
+            default -> "Request cannot be processed";
+        };
     }
 }
