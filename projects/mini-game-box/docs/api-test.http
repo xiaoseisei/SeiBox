@@ -1,0 +1,99 @@
+@baseUrl = http://10.0.2.2:8080
+@contentType = application/json
+
+@gameId = 1
+@postId = 1
+@orderNo = REPLACE_ME
+@skuId = demo-sku-001
+@deviceId = flutter-android-demo
+
+###
+# Mini Game Box HTTP API Test File
+# Use this file with a REST client that understands .http requests.
+# The flow below matches the current MVP contract:
+# login -> home -> detail -> launcher -> save -> iap -> community
+###
+
+### 1) Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+Accept: application/json
+
+{
+  "username": "demo",
+  "password": "demo"
+}
+
+### 2) Current user
+GET {{baseUrl}}/api/auth/me
+Accept: application/json
+Authorization: Bearer REPLACE_WITH_LOGIN_TOKEN
+
+### 3) Profile snapshot
+GET {{baseUrl}}/api/profile/me
+Accept: application/json
+Authorization: Bearer REPLACE_WITH_LOGIN_TOKEN
+
+### 4) Game home sections
+GET {{baseUrl}}/api/games/home
+Accept: application/json
+
+### 5) Game detail
+GET {{baseUrl}}/api/games/{{gameId}}
+Accept: application/json
+
+### 6) Prepare launch session
+POST {{baseUrl}}/api/launcher/prepare
+Content-Type: {{contentType}}
+Accept: application/json
+
+{
+  "gameId": {{gameId}}
+}
+
+### 7) Read save snapshot
+GET {{baseUrl}}/api/saves/{{gameId}}
+Accept: application/json
+
+### 8) Write save snapshot
+POST {{baseUrl}}/api/saves/{{gameId}}
+Content-Type: {{contentType}}
+Accept: application/json
+
+{
+  "saveVersion": 1,
+  "deviceId": "{{deviceId}}",
+  "payload": "{\"level\":3,\"gold\":120,\"source\":\"api-test\"}"
+}
+
+### 9) Create purchase order
+POST {{baseUrl}}/api/iap/order
+Content-Type: {{contentType}}
+Accept: application/json
+
+{
+  "gameId": {{gameId}},
+  "skuId": "{{skuId}}"
+}
+
+### 10) Pay purchase order
+POST {{baseUrl}}/api/iap/order/{{orderNo}}/pay
+Accept: application/json
+
+### 11) Community feed
+GET {{baseUrl}}/api/posts
+Accept: application/json
+
+### 12) Community post detail
+GET {{baseUrl}}/api/posts/{{postId}}
+Accept: application/json
+
+### 13) Add comment
+POST {{baseUrl}}/api/posts/{{postId}}/comments
+Content-Type: {{contentType}}
+Accept: application/json
+
+{
+  "authorName": "api-tester",
+  "content": "This is a comment from the HTTP test file."
+}

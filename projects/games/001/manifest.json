@@ -1,0 +1,23 @@
+{
+  "name": "星港旅团",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "description": "SeiBox MMO Lite 原型：共享主城、聊天、任务、战斗、掉落与成长。",
+  "author": "SeiBox",
+  "window": {
+    "width": 1280,
+    "height": 720,
+    "fullscreen": false,
+    "resizable": true
+  },
+  "permissions": [
+    "storage",
+    "network",
+    "websocket"
+  ],
+  "assets": [
+    "index.html",
+    "style.css",
+    "game.js"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "吃豆人",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "window": {
+    "width": 1024,
+    "height": 720
+  },
+  "permissions": [
+    "storage"
+  ],
+  "assets": [
+    "index.html",
+    "style.css",
+    "manifest.json",
+    "favicon.png",
+    "static/font/PressStart2P.ttf",
+    "static/script/game.js",
+    "static/script/index.js",
+    "static/style/index.css"
+  ]
+}

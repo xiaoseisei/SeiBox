@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0d1411">
+  <title>星港旅团</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="shell">
+    <header class="card hero">
+      <div class="hero-copy">
+        <div class="eyebrow">SEIBOX MMO LITE · 001</div>
+        <h1>星港旅团</h1>
+        <p class="hero-desc">
+          一个真正能玩的轻量 MMO 原型。进入共享主城，和其他旅人聊天、接任务、打怪、掉落、升级，再慢慢走向副本。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btnQuestGuide" type="button">任务指引</button>
+          <button class="btn btn-secondary" id="btnSaveNow" type="button">保存进度</button>
+          <button class="btn btn-ghost" id="btnResetRun" type="button">重开旅程</button>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric">
+          <span class="metric-label">世界状态</span>
+          <strong id="worldModeLabel">载入中</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">当前任务</span>
+          <strong id="questCompactLabel">等待接取</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">在线旅人</span>
+          <strong id="remoteCountLabel">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="side left">
+        <section class="card panel">
+          <div class="panel-title-row">
+            <h2>旅程目标</h2>
+            <span class="panel-chip" id="questStateChip">未接取</span>
+          </div>
+          <div class="quest-name" id="questTitle">港口清理</div>
+          <p class="quest-desc" id="questDescription">去港口找海务长接取委托，清理浅滩上的星沫史莱姆并带回 3 枚星尘碎片。</p>
+          <div class="objective-list" id="objectiveList"></div>
+          <div class="panel-actions">
+            <button class="btn btn-primary btn-block" id="btnInteractNpc" type="button">与附近 NPC 互动</button>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-title-row">
+            <h2>世界导览</h2>
+            <span class="panel-subtle">主城 / 野外 / 遗迹</span>
+          </div>
+          <div class="zone-map" id="zoneMap">
+            <div class="zone zone-city" data-zone="city">主城</div>
+            <div class="zone zone-field" data-zone="field">浅滩</div>
+            <div class="zone zone-ruin" data-zone="ruin">遗迹</div>
+            <div class="zone-pointer" id="zonePointer"></div>
+          </div>
+          <ul class="guide-list">
+            <li>WASD 或方向键移动</li>
+            <li>Space 或「攻击」按钮普攻</li>
+            <li>Q 或「技能」按钮冲刺斩击</li>
+            <li>E 或「互动」按钮接任务 / 交任务</li>
+            <li>Mouse: drag the bottom joystick to move.</li>
+          </ul>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-title-row">
+            <h2>同屏旅人</h2>
+            <span class="panel-subtle">本地模拟 / 桥接预留</span>
+          </div>
+          <div class="remote-list" id="remoteList"></div>
+        </section>
+      </aside>
+
+      <section class="card stage">
+        <div class="stage-topbar">
+          <div class="stat-block stat-health">
+            <span>生命值</span>
+            <strong id="hpText">100 / 100</strong>
+            <div class="bar"><div id="hpBar"></div></div>
+          </div>
+          <div class="stat-block stat-exp">
+            <span>经验值</span>
+            <strong id="expText">Lv.1 · 0 / 100</strong>
+            <div class="bar"><div id="expBar"></div></div>
+          </div>
+          <div class="stat-mini-grid">
+            <div class="stat-mini">
+              <span>金币</span>
+              <strong id="goldText">0</strong>
+            </div>
+            <div class="stat-mini">
+              <span>碎片</span>
+              <strong id="shardText">0</strong>
+            </div>
+            <div class="stat-mini">
+              <span>攻击</span>
+              <strong id="atkText">12</strong>
+            </div>
+            <div class="stat-mini">
+              <span>状态</span>
+              <strong id="netText">本地模拟</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="1280" height="720" aria-label="星港旅团游戏画面"></canvas>
+          <div class="canvas-overlay">
+            <div class="overlay-pill" id="locationPill">星港主城</div>
+            <div class="overlay-pill overlay-pill-accent" id="hintPill">前往港口与海务长交谈</div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="footer-card">
+            <span>当前目标</span>
+            <strong id="currentGoalLabel">前往港口接取第一条委托</strong>
+          </div>
+          <div class="footer-card">
+            <span>可交互对象</span>
+            <strong id="nearbyLabel">没有可互动目标</strong>
+          </div>
+          <div class="footer-card footer-card-wide">
+            <span>在线提示</span>
+            <strong id="toastLine">欢迎来到星港旅团。先去找港口的海务长。</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side right">
+        <section class="card panel chat-panel">
+          <div class="panel-title-row">
+            <h2>世界频道</h2>
+            <span class="panel-subtle" id="chatModeLabel">本地聊天</span>
+          </div>
+          <div class="chat-log" id="chatLog"></div>
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" type="text" maxlength="80" placeholder="输入消息，回车发送" autocomplete="off">
+            <button class="btn btn-primary" type="submit">发送</button>
+          </form>
+        </section>
+
+        <section class="card panel inventory-panel">
+          <div class="panel-title-row">
+            <h2>背包</h2>
+            <span class="panel-subtle" id="inventoryCountLabel">0 / 12</span>
+          </div>
+          <div class="inventory-grid" id="inventoryGrid"></div>
+          <div class="inventory-footer">
+            <button class="btn btn-secondary btn-block" id="btnUsePotion" type="button">使用治疗药剂</button>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-title-row">
+            <h2>操作面板</h2>
+            <span class="panel-subtle">触屏友好</span>
+          </div>
+          <div class="action-grid">
+            <button class="action-btn action-up" data-hold="up" type="button">↑</button>
+            <button class="action-btn action-left" data-hold="left" type="button">←</button>
+            <button class="action-btn action-down" data-hold="down" type="button">↓</button>
+            <button class="action-btn action-right" data-hold="right" type="button">→</button>
+            <button class="action-btn action-attack" id="btnAttack" type="button">攻击</button>
+            <button class="action-btn action-skill" id="btnSkill" type="button">技能</button>
+            <button class="action-btn action-interact" id="btnInteract" type="button">互动</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="mobile-controls">
+      <div class="card pad-panel touch-dock">
+        <div class="touch-joystick">
+          <div class="touch-joystick-label">移动摇杆</div>
+          <div class="joystick-base" id="joystickBase" aria-label="虚拟摇杆">
+            <div class="joystick-ring"></div>
+            <div class="joystick-knob" id="joystickKnob"></div>
+          </div>
+          <div class="touch-joystick-tip">按住并拖动</div>
+        </div>
+        <div class="mobile-actions">
+          <button class="action-btn action-attack" id="btnAttackMobile" type="button">攻击</button>
+          <button class="action-btn action-skill" id="btnSkillMobile" type="button">技能</button>
+          <button class="action-btn action-interact" id="btnInteractMobile" type="button">互动</button>
+          <button class="action-btn action-heal" id="btnUsePotionDock" type="button">治疗</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-layer" id="toastLayer"></div>
+  <script src="./game.js"></script>
+</body>
+</html>

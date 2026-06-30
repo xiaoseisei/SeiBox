@@ -1,0 +1,76 @@
+# Claude Code local config
+.claude/
+
+# Agent/Skill local config
+.agents/
+.superpowers/
+skills/
+
+# IDE
+.idea/
+*.iml
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java / Maven / Spring Boot
+**/target/
+*.class
+*.jar
+*.war
+*.log
+**/mvnw
+**/mvnw.cmd
+**/.mvn/
+
+# Node / JS
+**/node_modules/
+**/.next/
+**/out/
+*.tsbuildinfo
+**/dist/
+
+# Flutter / Dart
+**/build/
+**/.dart_tool/
+**/.packages
+**/pubspec.lock
+
+# Python
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.*
+*.local.*
+application-local.yml
+application-local.yaml
+local-config.*
+credentials.*
+mcp-servers.json
+
+# Local tools & SDKs
+$sdkRoot/
+.tools/
+.tmp/
+.dart-tool-home/
+
+# Agent/Skill local config
+.agents/
+.superpowers/
+
+# Nested git repos (separate projects)
+projects/seibox/
+projects/trading-system/
+projects/mini-game-box/.git/
+
+# Testing
+.playwright-cli/
+**/__snapshots__/
+
+# Temp
+*.tmp

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b0f18">
+  <title>吃豆人</title>
+  <link rel="icon" href="./favicon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">SINGLE PLAYER TEST · 002</div>
+        <h1>吃豆人</h1>
+        <p class="desc">先用一个离线单机游戏把加载、输入、画布和存档环境跑通。支持键盘，也支持鼠标点击方向键。</p>
+      </div>
+      <div class="hero-meta">
+        <div class="pill">Enter / Space: 开始或继续</div>
+        <div class="pill">方向键: 移动</div>
+        <div class="pill">鼠标: 点击虚拟方向键</div>
+      </div>
+    </section>
+
+    <section class="board">
+      <div class="board-top">
+        <div class="status">
+          <span>测试状态</span>
+          <strong>本地单机</strong>
+        </div>
+        <div class="status">
+          <span>玩法</span>
+          <strong>收集豆子并躲避幽灵</strong>
+        </div>
+        <div class="status">
+          <span>提示</span>
+          <strong>吃到能量豆后可反吃幽灵</strong>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="canvas" width="960" height="640">你的浏览器不支持 Canvas。</canvas>
+      </div>
+
+      <div class="footer-note" id="footerNote">按 Enter 或点击“开始”进入游戏。</div>
+    </section>
+
+    <section class="controls">
+      <button class="control control-start" data-key="Enter" type="button">开始 / 暂停</button>
+      <div class="d-pad" aria-label="方向控制">
+        <div></div>
+        <button class="control" data-key="ArrowUp" type="button">↑</button>
+        <div></div>
+        <button class="control" data-key="ArrowLeft" type="button">←</button>
+        <button class="control control-center" data-key="Enter" type="button">中间</button>
+        <button class="control" data-key="ArrowRight" type="button">→</button>
+        <div></div>
+        <button class="control" data-key="ArrowDown" type="button">↓</button>
+        <div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./static/script/game.js"></script>
+  <script src="./static/script/index.js"></script>
+  <script>
+    (function () {
+      function dispatchKey(type, keyCode, key) {
+        const event = new KeyboardEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          key: key || '',
+          code: key || '',
+        });
+        Object.defineProperty(event, 'keyCode', { get: function () { return keyCode; } });
+        Object.defineProperty(event, 'which', { get: function () { return keyCode; } });
+        Object.defineProperty(event, 'charCode', { get: function () { return keyCode; } });
+        window.dispatchEvent(event);
+      }
+
+      const keyMap = {
+        Enter: 13,
+        Space: 32,
+        ArrowUp: 38,
+        ArrowRight: 39,
+        ArrowDown: 40,
+        ArrowLeft: 37,
+      };
+
+      function tapKey(keyName) {
+        const keyCode = keyMap[keyName];
+        if (!keyCode) return;
+        dispatchKey('keydown', keyCode, keyName);
+      }
+
+      document.querySelectorAll('[data-key]').forEach((button) => {
+        const keyName = button.getAttribute('data-key');
+        button.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          tapKey(keyName);
+        });
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          tapKey(keyName);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>游戏详情页预览</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #08111d;
+      --bg-1: #111c31;
+      --bg-2: #1b2a44;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.12);
+      --text: rgba(255, 255, 255, 0.94);
+      --muted: rgba(255, 255, 255, 0.68);
+      --muted-2: rgba(255, 255, 255, 0.52);
+      --accent: #6ee7ff;
+      --accent-2: #ff8da1;
+      --gold: #ffd166;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 14% 12%, rgba(110, 231, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 88% 8%, rgba(255, 141, 161, 0.16), transparent 26%),
+        radial-gradient(circle at 50% 102%, rgba(255, 209, 102, 0.1), transparent 28%),
+        linear-gradient(160deg, var(--bg-0), var(--bg-1) 48%, var(--bg-2));
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 2px 6px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 6px;
+      gap: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .mode-switch button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .mode-switch button.active {
+      color: #04111f;
+      background: linear-gradient(135deg, var(--accent), #d7fbff);
+      box-shadow: 0 8px 24px rgba(110, 231, 255, 0.22);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .hero-visual {
+      min-height: 300px;
+      border-radius: calc(var(--radius-xl) - 6px);
+      padding: 18px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(110, 231, 255, 0.28), transparent 22%),
+        radial-gradient(circle at 84% 28%, rgba(255, 141, 161, 0.24), transparent 22%),
+        linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 18px 18px auto auto;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.02) 70%);
+      filter: blur(2px);
+      opacity: 0.7;
+    }
+
+    .game-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03)),
+        linear-gradient(135deg, #0f2a4b, #163b66 42%, #0f203b);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .game-cover::before,
+    .game-cover::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(8px);
+      opacity: 0.9;
+    }
+
+    .game-cover::before {
+      width: 180px;
+      height: 180px;
+      left: -30px;
+      top: -24px;
+      background: rgba(110, 231, 255, 0.26);
+    }
+
+    .game-cover::after {
+      width: 220px;
+      height: 220px;
+      right: -70px;
+      bottom: -80px;
+      background: rgba(255, 141, 161, 0.22);
+    }
+
+    .cover-content {
+      position: absolute;
+      inset: 0;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .cover-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+    }
+
+    .cover-stat {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.22);
+      min-width: 110px;
+      text-align: right;
+    }
+
+    .cover-stat .label {
+      color: var(--muted-2);
+      font-size: 12px;
+    }
+
+    .cover-stat .value {
+      display: block;
+      margin-top: 4px;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .cover-bottom h2 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.05;
+    }
+
+    .cover-bottom p {
+      margin: 10px 0 0;
+      max-width: 540px;
+      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.72;
+    }
+
+    .meta-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 14px;
+    }
+
+    .info-card {
+      padding: 16px;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .kv {
+      display: grid;
+      gap: 10px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .kv-row strong {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .launch-card {
+      padding: 16px;
+    }
+
+    .launch-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .launch-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .launch-head .hint {
+      color: var(--muted-2);
+      font-size: 13px;
+    }
+
+    .launch-action-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4cc9f0, #6ee7ff);
+      color: #08111d;
+      box-shadow: 0 14px 32px rgba(110, 231, 255, 0.22);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .flow-step {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #04111f;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), #ffe8a1);
+      box-shadow: 0 12px 26px rgba(255, 209, 102, 0.16);
+    }
+
+    .flow-row h4 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .flow-row p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .section-title span {
+      color: var(--muted-2);
+      font-size: 13px;
+    }
+
+    .body-card {
+      padding: 18px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .detail-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-item .label {
+      color: var(--muted-2);
+      font-size: 12px;
+    }
+
+    .detail-item .value {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .placeholder-box {
+      padding: 16px;
+      border-radius: 20px;
+      min-height: 140px;
+      background:
+        linear-gradient(135deg, rgba(110, 231, 255, 0.08), rgba(255, 255, 255, 0.03)),
+        rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      overflow: hidden;
+    }
+
+    .placeholder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .placeholder-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .placeholder-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .placeholder-title strong {
+      font-size: 15px;
+    }
+
+    .placeholder-title em {
+      font-style: normal;
+      color: var(--muted-2);
+      font-size: 12px;
+    }
+
+    .preview-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .preview-chip.good {
+      background: rgba(110, 231, 255, 0.16);
+    }
+
+    .preview-chip.warn {
+      background: rgba(255, 209, 102, 0.18);
+    }
+
+    .preview-chip.dim {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rec-card {
+      min-height: 168px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .rec-card .badge {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(110, 231, 255, 0.14);
+      color: var(--accent);
+      width: fit-content;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .rec-card h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .rec-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .footer-note {
+      padding: 0 2px;
+      color: var(--muted-2);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .mode-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .mode-panel.hidden {
+      display: none;
+    }
+
+    .reveal {
+      animation: reveal 0.55s ease both;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .layout,
+      .hero,
+      .detail-grid,
+      .rec-grid,
+      .placeholder-grid,
+      .launch-action-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: 260px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .mode-switch {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .mode-switch button {
+        flex: 1;
+      }
+
+      .hero {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Mini Game Box 视觉预览</p>
+        <h1 class="title">游戏详情页与启动链路演示</h1>
+        <p class="subtitle">这是一张纯 HTML 的预览页，用来快速确认“推荐版”详情页是否符合你想要的感觉。它不依赖 Flutter，只负责展示层级、启动区、最近游玩和同类推荐的视觉方向。</p>
+      </div>
+      <div class="mode-switch" aria-label="预览模式切换">
+        <button class="active" type="button" data-mode="detail">详情页模式</button>
+        <button type="button" data-mode="launch">启动页模式</button>
+      </div>
+    </header>
+
+    <section class="mode-panel reveal" data-panel="detail">
+      <div class="layout">
+        <div class="stack">
+          <section class="card hero">
+            <div class="hero-visual">
+              <div class="cover-content">
+                <div class="cover-top">
+                  <div class="cover-chip">同类推荐 · 像素冒险</div>
+                  <div class="cover-stat">
+                    <span class="label">评分</span>
+                    <span class="value">9.4</span>
+                  </div>
+                </div>
+                <div class="cover-bottom">
+                  <h2>像素冒险</h2>
+                  <p>先看清楚游戏长什么样，再看它属于什么分区、最近有没有玩过、是否支持即开即玩，最后再点击启动。这个页面的重点是把“点下去之前”这一步讲明白。</p>
+                  <div class="meta-row">
+                    <span class="meta-pill"># 像素风</span>
+                    <span class="meta-pill"># 存档</span>
+                    <span class="meta-pill"># 分享</span>
+                    <span class="meta-pill"># 即开即玩</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-side">
+              <div class="info-card">
+                <h3>启动前印象</h3>
+                <div class="kv">
+                  <div class="kv-row"><span>分区来源</span><strong>推荐区 / 最近游玩</strong></div>
+                  <div class="kv-row"><span>最近记录</span><strong>今天 18:32 打开过</strong></div>
+                  <div class="kv-row"><span>启动方式</span><strong>壳页先行</strong></div>
+                  <div class="kv-row"><span>状态</span><strong>准备进入游戏</strong></div>
+                </div>
+              </div>
+              <div class="info-card">
+                <h3>你一眼该看到什么</h3>
+                <div class="flow">
+                  <div class="flow-row">
+                    <div class="flow-step">1</div>
+                    <div>
+                      <h4>这是什么游戏</h4>
+                      <p>封面、标题、评分、标签、简介先说清楚，减少点进来之后还要找信息的成本。</p>
+                    </div>
+                  </div>
+                  <div class="flow-row">
+                    <div class="flow-step">2</div>
+                    <div>
+                      <h4>点下去会发生什么</h4>
+                      <p>启动按钮附近直接解释流程，告诉用户会先准备会话，再进入壳页，最后才进游戏。</p>
+                    </div>
+                  </div>
+                  <div class="flow-row">
+                    <div class="flow-step">3</div>
+                    <div>
+                      <h4>能不能继续上次进度</h4>
+                      <p>如果有最近记录，就给一个继续入口，不让用户每次都从头找起。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>启动入口</h3>
+              <span>主按钮应该先被看到，次按钮是备选路径</span>
+            </div>
+            <div class="launch-card" style="padding: 0;">
+              <p style="margin: 0; color: var(--muted); line-height: 1.7;">
+                推荐版的重点不是把按钮堆多，而是让主按钮更像一个明确动作，用户点下去前就知道会先准备会话、再进入壳页、最后进入游戏。
+              </p>
+              <div class="launch-action-row">
+                <button class="btn btn-primary" type="button">启动游戏</button>
+                <button class="btn btn-secondary" type="button">继续上次进度</button>
+              </div>
+              <div style="margin-top: 12px;" class="placeholder-grid single">
+                <div class="placeholder-box">
+                  <div class="placeholder-title">
+                    <strong>最近一次打开</strong>
+                    <em>2026-05-19 18:32</em>
+                  </div>
+                  <div class="preview-chip good">已同步最新记录</div>
+                  <div class="preview-chip dim">如果用户刚玩过，这里就让它变成“继续”而不是只剩一个“启动”</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>游戏介绍</h3>
+              <span>信息层级保持清楚，别只堆字段</span>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="label">启动地址</div>
+                <div class="value">http://127.0.0.1:8080/h5/clicker-game/index.html</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">manifest 地址</div>
+                <div class="value">http://127.0.0.1:8080/h5/clicker-game/manifest.json</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">入口模式</div>
+                <div class="value">shell-first / 即开即玩</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">缓存策略</div>
+                <div class="value">按需加载，先看壳页状态</div>
+              </div>
+            </div>
+            <div class="meta-row" style="margin-top: 14px;">
+              <span class="preview-chip good">支持登录态</span>
+              <span class="preview-chip good">支持存档</span>
+              <span class="preview-chip warn">支持分享</span>
+              <span class="preview-chip warn">支持同类推荐</span>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>启动链路</h3>
+              <span>用户看得懂流程，才会更愿意点</span>
+            </div>
+            <div class="flow">
+              <div class="flow-row">
+                <div class="flow-step">1</div>
+                <div>
+                  <h4>查看详情</h4>
+                  <p>封面、标签、来源、最近游玩先讲明白。</p>
+                </div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-step">2</div>
+                <div>
+                  <h4>准备会话</h4>
+                  <p>页面会告诉用户正在拉取壳页会话、manifest 和缓存策略。</p>
+                </div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-step">3</div>
+                <div>
+                  <h4>打开壳页 / 进入游戏</h4>
+                  <p>Web 用 iframe，App 用 WebView，但用户看到的语义保持一致。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>最近游玩</h3>
+              <span>可用时就把它放大</span>
+            </div>
+            <div class="placeholder-grid single">
+              <div class="placeholder-box">
+                <div class="placeholder-title">
+                  <strong>像素冒险</strong>
+                  <em>最近一次 18:32</em>
+                </div>
+                <div class="preview-chip good">继续上次进度</div>
+                <div class="preview-chip dim">这里的作用是告诉用户：你不是第一次来，也不是从零开始</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>同类推荐</h3>
+              <span>让详情页不只是说明页</span>
+            </div>
+            <div class="rec-grid">
+              <article class="rec-card">
+                <span class="badge">点击类</span>
+                <h4>星际守望</h4>
+                <p>更适合验证支付、背包和发货链路，也能看出推荐区是否有“同类感”。</p>
+              </article>
+              <article class="rec-card">
+                <span class="badge">策略类</span>
+                <h4>远航防线</h4>
+                <p>如果你想看详情页有没有“更像一个游戏盒子”的味道，这类卡片很重要。</p>
+              </article>
+              <article class="rec-card">
+                <span class="badge">冒险类</span>
+                <h4>地城逃脱</h4>
+                <p>用于测试推荐列表是否足够清晰，避免它只是把字段堆成一列。</p>
+              </article>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="mode-panel hidden" data-panel="launch">
+      <div class="layout">
+        <div class="stack">
+          <section class="card hero">
+            <div class="hero-visual" style="background:
+                radial-gradient(circle at 18% 20%, rgba(255, 209, 102, 0.22), transparent 22%),
+                radial-gradient(circle at 84% 28%, rgba(110, 231, 255, 0.2), transparent 22%),
+                linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));">
+              <div class="cover-content">
+                <div class="cover-top">
+                  <div class="cover-chip">启动页模式 · 星际守望</div>
+                  <div class="cover-stat">
+                    <span class="label">会话</span>
+                    <span class="value">READY</span>
+                  </div>
+                </div>
+                <div class="cover-bottom">
+                  <h2>准备进入壳页</h2>
+                  <p>这块是启动时你最关心的内容：会话、manifest、资源状态和当前地址。它的任务是告诉用户“我点下去之后没有卡住，系统正在做什么”。</p>
+                  <div class="meta-row">
+                    <span class="meta-pill"># session 3271</span>
+                    <span class="meta-pill"># shell-first</span>
+                    <span class="meta-pill"># 资源预热</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-side">
+              <div class="info-card">
+                <h3>启动状态</h3>
+                <div class="kv">
+                  <div class="kv-row"><span>当前阶段</span><strong>准备会话</strong></div>
+                  <div class="kv-row"><span>壳页地址</span><strong>http://127.0.0.1:8080</strong></div>
+                  <div class="kv-row"><span>manifest</span><strong>正在拉取</strong></div>
+                  <div class="kv-row"><span>资源预热</span><strong>进行中</strong></div>
+                </div>
+              </div>
+              <div class="info-card">
+                <h3>页面要传达什么</h3>
+                <div class="flow">
+                  <div class="flow-row">
+                    <div class="flow-step">1</div>
+                    <div>
+                      <h4>我没卡住</h4>
+                      <p>进度条和状态文案要持续出现，让用户知道系统正在工作。</p>
+                    </div>
+                  </div>
+                  <div class="flow-row">
+                    <div class="flow-step">2</div>
+                    <div>
+                      <h4>我会先打开壳页</h4>
+                      <p>在 Web 和 App 两端都把“先壳页后内容”的逻辑讲统一。</p>
+                    </div>
+                  </div>
+                  <div class="flow-row">
+                    <div class="flow-step">3</div>
+                    <div>
+                      <h4>有问题能重试</h4>
+                      <p>失败时给出明确恢复动作，而不是一张空白页。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>启动过程示意</h3>
+              <span>用于确认你要不要这种“解释型”风格</span>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="label">步骤 1</div>
+                <div class="value">先展示壳页会话卡，让用户看到启动不是空转。</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">步骤 2</div>
+                <div class="value">再展示 manifest 与资源清单，说明接下来会加载什么。</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">步骤 3</div>
+                <div class="value">最后进入游戏承载页，Web 用 iframe，App 用 WebView。</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">失败处理</div>
+                <div class="value">如果地址错误或资源异常，页面要直接给出“重试”而不是只报错。</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>会话细节</h3>
+              <span>给验证链路的人看</span>
+            </div>
+            <div class="kv">
+              <div class="kv-row"><span>entryMode</span><strong>shell-first</strong></div>
+              <div class="kv-row"><span>cachePolicy</span><strong>prefer-shell</strong></div>
+              <div class="kv-row"><span>version</span><strong>v1.8.0-demo</strong></div>
+              <div class="kv-row"><span>mainPackageVersion</span><strong>1.0.0</strong></div>
+              <div class="kv-row"><span>preloadAssets</span><strong>hero-bg.png / manifest.json</strong></div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>资源清单</h3>
+              <span>让资源状态有可见性</span>
+            </div>
+            <div class="placeholder-grid single">
+              <div class="placeholder-box">
+                <div class="placeholder-title">
+                  <strong>manifest 已就绪</strong>
+                  <em>shell / bundle / chunks</em>
+                </div>
+                <div class="preview-chip good">资源可打开</div>
+                <div class="preview-chip dim">如果你想看“启动页像不像真正的盒子入口”，这里是重点</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card body-card">
+            <div class="section-title">
+              <h3>建议判断点</h3>
+              <span>你可以重点看这几件事</span>
+            </div>
+            <div class="flow">
+              <div class="flow-row">
+                <div class="flow-step">A</div>
+                <div>
+                  <h4>主按钮够不够明显</h4>
+                  <p>你一眼就该知道应该点哪里。</p>
+                </div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-step">B</div>
+                <div>
+                  <h4>状态是不是太吵</h4>
+                  <p>信息够不够，但又不会显得像日志页。</p>
+                </div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-step">C</div>
+                <div>
+                  <h4>有没有“我现在在哪一步”的感觉</h4>
+                  <p>这是启动页最重要的体验目标。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      这页的用途是做视觉方向判断，不是正式功能页。你看完如果觉得层级、气质和按钮关系对了，我再把正式详情页按这个方向收敛；如果觉得太厚重或太解释型，我们也可以把它再收轻一点。
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('[data-mode]'));
+      const panels = Array.from(document.querySelectorAll('[data-panel]'));
+
+      function switchMode(mode) {
+        buttons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.mode === mode);
+        });
+        panels.forEach((panel) => {
+          const isActive = panel.dataset.panel === mode;
+          panel.classList.toggle('hidden', !isActive);
+          panel.classList.toggle('reveal', isActive);
+        });
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => switchMode(button.dataset.mode));
+      });
+
+      switchMode('detail');
+    }());
+  </script>
+</body>
+</html>
